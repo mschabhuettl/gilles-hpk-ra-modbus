@@ -4,6 +4,12 @@
 
 All notable findings during the reverse engineering of the Gilles Touch Modbus map.
 
+## [0.12.2] — 2026-12-10 — Third-party finding: message 28 "Material Deckelschalter"
+
+**Third-party finding from [PR #3](https://github.com/mschabhuettl/gilles-hpk-ra-modbus/pull/3):** On another installation, REG46 read 28 during a real event while the message was "Material Deckelschalter" (fuel lid switch). This supports the mapping of REG46 as the message number. The code has not occurred on the reference installation so far; it is therefore marked as a third-party finding and has not been compared on that Touch. Register map and findings are updated in German and English.
+
+**Home Assistant:** The plant state shows plain text for code 28. The fault notification still fires for this code because an open fuel lid requires attention. Specification 0.2.0 remains unchanged; the code follows in the next edition.
+
 ## [0.12.1] — 2026-12-10 — Specification 0.2.0 as a pure interface description
 
 [Specification 0.2.0](docs/spec/README.en.md) replaces edition 0.1.0. All references to Home Assistant are removed; notes on polling rhythm and O₂ evaluation are phrased as neutral client rules. Content at evidence baseline 0.12.0: REG58/60/62 in whole percent, REG46 verified as message number and REG78 as return pump, candidates for REG68, REG70, REG72 and REG76 refined. Grades are now 27 V, 9 H, 4 U. No new measurements; private operating data remain unpublished.

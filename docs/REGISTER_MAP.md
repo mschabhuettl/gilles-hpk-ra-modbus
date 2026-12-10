@@ -71,7 +71,7 @@ Die Brennraumtür selbst ist **nicht direkt** in der Modbus-Map exportiert, sond
 | 40 | `sAbgasTempMaxLimit`       | int32 | ×0.1 | °C | ✓ | Abgastemp-Sicherheitslimit (270°C) |
 | **42** | **`BrennPhase`**       | int32 | enum | —  | ✓✓ | **Brennzyklus-Phase** (siehe Enum unten) |
 | **44** | **`BoilerStatus`**     | int32 | enum | —  | ✓✓ | Kessel-Betriebsmodus (siehe Enum unten) |
-| 46 | `MeldungsNr` | int32 | enum | — | ✓✓ | Nummer der aktuell anstehenden Kesselmeldung, identisch mit der Nummer in der Meldungsliste des Touch: 0 = keine Meldung, 35 = „Brennraumtür ist offen“, 43 = „Kesseltemperatur erreicht“, 61 = „Puffertemperatur erreicht“. Alle vier am Touch abgeglichen (0.12.0). Vierstellige Meldungen der Heizkreis- und Puffermodule erschienen bisher nicht in diesem Register. Kein Bitfeld. |
+| 46 | `MeldungsNr` | int32 | enum | — | ✓✓ | Nummer der aktuell anstehenden Kesselmeldung, identisch mit der Nummer in der Meldungsliste des Touch: 0 = keine Meldung, 35 = „Brennraumtür ist offen“, 43 = „Kesseltemperatur erreicht“, 61 = „Puffertemperatur erreicht“. Alle vier am Touch abgeglichen (0.12.0). Fremdbefund von einer anderen Anlage ([PR #3](https://github.com/mschabhuettl/gilles-hpk-ra-modbus/pull/3)), an der Referenzanlage bisher nicht aufgetreten: 28 = „Material Deckelschalter“. Vierstellige Meldungen der Heizkreis- und Puffermodule erschienen bisher nicht in diesem Register. Kein Bitfeld. |
 | **48** | **`KesselTemp_Ist`**   | int32 | ×0.1 | °C | ✓✓ | Kesseltemperatur (live) |
 | **50** | **`AbgasTemp_Ist`** | int32 | ×0.1 | °C | ✓✓ | Abgastemperatur (live). |
 | **52** | **`RuecklaufTemp_Ist`**| int32 | ×0.1 | °C | ✓✓ | Rücklauftemperatur (live) |

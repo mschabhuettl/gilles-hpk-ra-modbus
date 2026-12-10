@@ -4,6 +4,12 @@
 
 Alle nennenswerten Erkenntnisse während des Reverse Engineerings der Gilles-Touch-Modbus-Map.
 
+## [0.12.2] — 2026-12-10 — Fremdbefund: Meldung 28 „Material Deckelschalter“
+
+**Fremdbefund aus [PR #3](https://github.com/mschabhuettl/gilles-hpk-ra-modbus/pull/3):** An einer anderen Anlage zeigte REG46 bei einem real aufgetretenen Ereignis den Wert 28, die Meldung lautete „Material Deckelschalter“. Das stützt die Zuordnung von REG46 als Meldungsnummer. An der Referenzanlage trat der Code bisher nicht auf; er ist deshalb als Fremdbefund gekennzeichnet und nicht am dortigen Touch abgeglichen. Registermap und Befunde sind auf Deutsch und Englisch ergänzt.
+
+**Home Assistant:** Der Anlagen-Zustand zeigt bei Code 28 den Klartext. Die Störungsmeldung löst bei diesem Code weiterhin aus, weil ein offener Materialdeckel einen Eingriff verlangt. Die Spezifikation 0.2.0 bleibt unverändert; der Code folgt in der nächsten Ausgabe.
+
 ## [0.12.1] — 2026-12-10 — Spezifikation 0.2.0 als reine Schnittstellenbeschreibung
 
 [Spezifikation 0.2.0](docs/spec/README.md) ersetzt Ausgabe 0.1.0. Alle Bezüge auf Home Assistant sind entfernt; Hinweise zu Abfragerhythmus und O₂-Auswertung sind als neutrale Clientregeln formuliert. Inhaltlich auf Befundstand 0.12.0: REG58/60/62 in ganzen Prozent, REG46 als Meldungsnummer und REG78 als Rücklaufpumpe verifiziert, Kandidaten für REG68, REG70, REG72 und REG76 präzisiert. Vertrauensgrade jetzt 27 V, 9 H, 4 U. Keine neuen Messungen; private Betriebsdaten bleiben unveröffentlicht.
