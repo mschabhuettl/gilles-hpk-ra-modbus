@@ -1,7 +1,7 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage[english]{babel}
-\newcommand{\SpecVersion}{0.1.0}
-\newcommand{\SpecDate}{27 November 2026}
+\newcommand{\SpecVersion}{0.2.0}
+\newcommand{\SpecDate}{10 December 2026}
 \newcommand{\SpecShortStatus}{UNOFFICIAL / READ ONLY}
 \newcommand{\SpecVersionLabel}{Document version}
 \newcommand{\SpecDateLabel}{Published}
@@ -9,7 +9,7 @@
 \newcommand{\SpecFirmwareLabel}{Reference firmware}
 \newcommand{\SpecStatusLabel}{Document status}
 \usepackage{gilles-spec}
-\hypersetup{pdftitle={Gilles HPK-RA Modbus TCP - Unofficial Specification 0.1.0}}
+\hypersetup{pdftitle={Gilles HPK-RA Modbus TCP - Unofficial Specification 0.2.0}}
 \begin{document}
 \SpecCover{Unofficial interface specification}{%
 Read-only implementation profile covering all 40 known logical values, the data format, state mappings and synthetic test vectors. Observations and unconfirmed interpretations are identified separately.}{%
@@ -21,9 +21,9 @@ Independent community documentation based on reverse engineering. This is not a 
 
 \clearpage
 \section{Scope and evidence status}
-This document consolidates project version 0.9.1 into an implementable read profile. Its evidence baseline is the pinned repository commit \code{03696e9}; the document version is maintained independently of the integration version. No new burn cycle was initiated and no additional register meaning was confirmed for this edition.
+This document consolidates project version 0.12.0 into an implementable read profile. Its evidence baseline is the pinned repository commit \code{f567672}; the document version is maintained independently of the project version. The specification describes the controller interface only. It assumes no particular client software and contains no configuration for any automation system.
 
-The reference is a Gilles HPK-RA controller with Gilles Touch and LASAL II 5.36.4. The mapping is based on parameter exports, historical Touch comparisons and passive operating observations. Private raw traces are not included in this publication. The summary therefore does not allow every observation to be independently recalculated.
+The reference is a Gilles HPK-RA controller with Gilles Touch and LASAL II 5.36.4. The mapping is based on parameter exports, comparisons with the Touch display and passive operating observations. Edition 0.2.0 adds a strictly read-only comparison of the Touch pages in standby and an evaluation of recorded burn cycles; no burn cycle was initiated and no value was written. Private raw traces are not included in this publication. The summary therefore does not allow every observation to be independently recalculated.
 
 \par\noindent\begin{tabularx}{\linewidth}{@{}L{12mm}L{36mm}X@{}}
 \toprule
@@ -33,7 +33,7 @@ The reference is a Gilles HPK-RA controller with Gilles Touch and LASAL II 5.36.
 \grade{U} & Unknown & Raw value readable, function not reliably identified.\\\bottomrule
 \end{tabularx}\par
 
-The register list contains 25 values graded V, nine graded H and six graded U. The scales of \reg{58}, \reg{60} and \reg{62} remain unresolved despite their historical functional mappings. Phases and individual status codes are also subject to the limitations in Section~\ref{sec:states}.
+The register list contains 27 values graded V, nine graded H and four graded U. Phases and individual message numbers are also subject to the limitations in Section~\ref{sec:states}.
 
 \section{Transport and read profile}
 \label{sec:transport}
@@ -79,7 +79,7 @@ The two's-complement decoder is part of the int32 profile in use. It does not es
 
 The register table specifies the conversion $x=r\cdot s$. \code{x 0.1} means $s=0.1$; \code{x 1} means no decimal scaling. Enum values and unknown signals retain their integer values. A percentage unit proves neither a speed measurement nor that energy or fuel consumption can be derived from the register.
 
-\SpecBox{Unresolved scales}{The existing HA display uses a factor of 0.1 for \reg{58}/\reg{60}/\reg{62}. This compatibility setting is not a confirmed physical scale. A factor-of-ten question remains for primary air and induced draft; a secondary-air value of zero does not distinguish between scales. Preserve raw values separately.}
+\SpecBox{Air values in whole percent}{\reg{58}, \reg{60} and \reg{62} carry whole percent ($s=1$), unlike the related parameters \reg{2} to \reg{12} with $s=0.1$. Evidence: the raw primary-air and induced-draft values reach exactly the configured maxima during regulation and exactly the minima during post-purge. Edition 0.1.0 still listed this scale as unresolved. A nonzero comparison is missing for secondary air; its scale is adopted by analogy.}
 
 \section{Register directory}
 \label{sec:registers}
@@ -98,14 +98,14 @@ Every row uses two 16-bit words and the int32 decoder from Section~\ref{sec:form
 \begin{longtable}{@{}L{12mm}L{49mm}L{103mm}@{}}
 \toprule\textbf{Code}&\textbf{Project label}&\textbf{Interpretation and limitation}\\\midrule\endhead
 0 & Standby & No active recorded burn cycle; not a general state of all actuators.\\
-1 & Pre-purge & Historically matched to the Touch phase.\\
-3 & Ignition & Historically matched ignition phase.\\
-5 & Late ignition / transition & Observed intermediate state; provisional label.\\
+1 & Pre-purge & Matched to the Touch phase. Duration equals the configured pre-purge time.\\
+3 & Ignition & Matched ignition phase with a fixed initial duration; \reg{72} is active meanwhile.\\
+5 & Waiting for flame detection & Transition between ignition and initial combustion; absent in starts with immediate detection. Label derived from timing behaviour.\\
 6 & Initial combustion & Historically matched startup phase after ignition.\\
 7 & Regulating heat & Regulated operation, including modulation; not evidence of full load.\\
 8 & Burnout & Historical mapping to the shutdown sequence.\\
-9 & Run-on / cooling down & Historical mapping; not proof that a specific actuator is running.\\
-10 & Unknown cycle state & Observed during shutdown; physical function unresolved.\\\bottomrule
+9 & Post-purge & Duration equals the configured post-purge time; not proof that a specific actuator is running.\\
+10 & Unknown cycle state & Rare; observed during shutdown after message 43. Physical function unresolved.\\\bottomrule
 \end{longtable}
 Codes 2 and 4 have not been observed. Their meanings must not be inferred from the gaps. Observed shutdown paths include $7\to9\to10\to0$ and $7\to9\to8\to9\to0$. This list is not a fixed state machine. Short steps may fall between polls; a phase missing from the recording did not necessarily fail to occur physically.
 
@@ -118,22 +118,22 @@ Codes 2 and 4 have not been observed. Their meanings must not be inferred from t
 \end{tabularx}\par
 No codes have been reliably mapped to controller off, timed operation, buffer/boiler ember preservation or emergency operation. A mode establishes neither the combustion phase nor the current boiler setpoint. \reg{64} can be zero while buffer/boiler mode remains selected.
 
-\subsection{REG46: message or status; structure unresolved}
-The historical name \code{StatusBitmap} does not establish a bit field. A client must not split the value into presumed fault bits.
+\subsection{REG46: number of the active message}
+\reg{46} carries the number of the currently active boiler message, as also shown in the Touch message list. The value is not a bit field; a client must not split it into presumed fault bits.
 \par\noindent\begin{tabularx}{\linewidth}{@{}L{15mm}X@{}}
-\toprule\textbf{Code}&\textbf{Supported label and limitation}\\\midrule
-0 & Raw code 0; historically labelled normal, not a complete all-clear indication.\\
-35 & Historically observed with the combustion chamber door open; indirect mapping, not a universal door contact.\\
-43 & Raw code 43, meaning unresolved. Observed during shutdown and standby.\\
-61 & Suspected ``buffer temperature reached'' message; synchronous comparison across a message change remains outstanding.\\\bottomrule
+\toprule\textbf{No.}&\textbf{Touch message and limitation}\\\midrule
+0 & No message active. Not a complete all-clear indication for modules outside the boiler.\\
+35 & ``Brennraumtür ist offen'' (combustion chamber door open). Matched against the message list; no substitute for a dedicated door contact.\\
+43 & ``Kesseltemperatur erreicht'' (boiler temperature reached). Regular shutdown reason, not a fault.\\
+61 & ``Puffertemperatur erreicht'' (buffer temperature reached). Regular state between burn cycles; independently confirmed on a second installation.\\\bottomrule
 \end{tabularx}\par
-Neither 43 nor 61 may be interpreted categorically as a fault, overtemperature or evidence of an operating mode. Unknown codes remain visible as integers; a door position derived from them is then unknown.
+Neither 43 nor 61 is a fault. Messages of the heating-circuit and buffer modules carry four-digit numbers on the Touch and have not been observed in \reg{46}. Further numbers are possible; unknown values remain visible as integers, and a door position derived from them is then unknown.
 
 \section{Interpretation limits for key values}
 \subsection{Actual O\texorpdfstring{\textsubscript{2}}{2} value and phase context}
-\reg{54} is a raw residual-oxygen indication. Low, constant values in standby must not be used as combustion minima. However, new low values also occur during phase 7. The value alone therefore does not identify an inactive probe. The findings do not justify an additional lower threshold for hiding such values during heating.
+\reg{54} is a raw residual-oxygen indication. In standby the lambda probe heater is switched off according to the Touch input page; the constant low value shown then is an idle value, not a measurement. However, new low values also occur during phase 7. The value alone therefore does not identify an inactive probe. The findings do not justify an additional lower threshold for hiding such values during heating.
 
-For a separate heating data source, the HA example accepts only phase 7, numeric, scaled HA source values between 0 and 21 percent, and an O\textsubscript{2} state update since phase entry. This selection is a client analysis rule, not a validity flag transmitted by the protocol. Neither \code{last\_updated} nor a numeric state proves an independent fresh device read.
+The protocol transmits no validity flag for this value. A client deriving combustion figures therefore evaluates \reg{54} only during regulation (phase 7) and discards values outside 0 to 21 percent. This is a client analysis rule, not a property of the interface.
 
 \subsection{REG56: interpolated O\texorpdfstring{\textsubscript{2}}{2} setpoint hypothesis}
 Nonzero values during regulated operation closely fit the following test model:
@@ -149,15 +149,15 @@ Here the register expressions denote decoded raw integers. The model requires $T
 
 According to the Gilles Touch manual, O\textsubscript{2} minimum and maximum refer to the setpoints at minimum and maximum \emph{boiler output}, respectively. The names do not guarantee numerical ordering of the O\textsubscript{2} values. This manufacturer description does not confirm the reverse-engineered address \reg{56}. A simultaneous nonzero comparison with the Touch residual-oxygen setpoint display (``Restsauerstoff - Soll'') is still missing.
 
-\subsection{REG68 and the binary candidates}
-\reg{68} rises and falls; it is not a monotonic consumption or runtime counter. The current feed quantity on the Touch actual/setpoint page is a specific comparison candidate; its unit and scale remain unresolved.
+\subsection{REG68 and the binary signals}
+\reg{68} rises and falls; it is not a monotonic consumption or runtime counter. The raw value moves in steps of ten between 0 and exactly 1000, which fits the Touch display of the current feed quantity in tenths of a percent. Both agree at zero in standby; a nonzero comparison is missing.
 
-\reg{72}, \reg{76} and \reg{78} have been observed as 0/1 signals, but remain int32 values on the wire. \reg{72} is associated with startup. \reg{76} also becomes active in standby. The former ash-motor mapping for \reg{78} has been withdrawn; pump or enable interpretations remain hypotheses. A high interval or a counted edge is not a confirmed motor runtime or ash cycle. Other numeric values must not automatically be treated as zero.
+\reg{72}, \reg{76} and \reg{78} have been observed as 0/1 signals, but remain int32 values on the wire. \reg{78} is the return pump: the Touch actuator indicator was active at 1 and inactive at 0; short pulses in standby match the configured pump overrun. \reg{72} is active exactly once in every recorded start, from the beginning of ignition until shortly after flame detection, making it a strong candidate for the ignition output. \reg{76} pulses briefly after roughly one hour of accumulated burner runtime and additionally once a day at a fixed time; the candidate is ash discharge, without a comparison so far. A high interval is not a confirmed motor runtime. Other numeric values must not automatically be treated as zero.
 
 \section{Connections, errors and data quality}
 Connections have been observed to close after Modbus exceptions. Historical single-word read attempts returned an ``Illegal Data Value'' exception. Previous attempts at addresses above the known range produced no usable response. These observations are not a complete exception-code matrix or an invitation to repeat boundary tests.
 
-A TCP idle close after approximately three seconds was also measured on the reference controller. The HA example therefore polls \reg{42} every two seconds as a targeted measure and leaves 200 ms between requests. Other intervals remain unchanged. This is a mitigation based on the reference installation, not a general device timing guarantee. The logger instead opens a new connection for each polling cycle.
+A TCP idle close after approximately three seconds was also measured on the reference controller. A client holding a persistent connection must therefore poll more often, for example by reading \reg{42} every two seconds, and leave a short gap of a few hundred milliseconds between requests. Alternatively it opens a new connection for each polling cycle. Both are observations on the reference installation, not a general device timing guarantee.
 
 A compatible reader handles an FC03 exception as an error response with function code \code{0x83} and an exception code. No new measurement is accepted after a timeout, EOF, invalid length or mismatched transaction. Reconnection attempts and retries must be bounded; the specific backoff is a client decision. Substituting zero for a communication error is not permitted, because zero can also be a real operating value.
 
@@ -202,22 +202,23 @@ R02 & Transmit zero-based word addresses, preserve the high and low words, and d
 R03 & Validate responses against MBAP, transaction, unit, function and complete length; account for TCP fragmentation.\\
 R04 & Apply register-specific scaling. Clearly label unconfirmed scales and meanings; retain access to raw integers.\\
 R05 & Treat exceptions, timeouts and invalid responses as missing new data, never as a substitute measurement of zero.\\
-R06 & Preserve unknown phases, modes and status codes. Do not reinterpret them as standby, all clear or door closed.\\
+R06 & Preserve unknown phases, modes and message numbers. Do not reinterpret them as standby, all clear or door closed.\\
 R07 & Distinguish receipt time, availability and semantic validity; do not treat gaps or asynchronous values as an exactly simultaneous measurement.\\
-R08 & Preserve historical identities. Do not count REG68 as consumption or report REG78 edges as confirmed ash cycles.\\\bottomrule
+R08 & Do not count REG68 as consumption; REG78 edges are pump starts, not ash cycles. Do not present candidates (grade H/U) as confirmed actuators.\\\bottomrule
 \end{longtable}
 The accompanying check script verifies register coverage and synthetic message/decoder vectors offline. It does not connect to a device or certify a device or a complete client implementation.
 
 \section{Unmapped quantities and further verification}
-The tested map has no reliable mappings for heating-circuit setpoints, domestic-hot-water mode and temperature, buffer temperatures, bunker temperature, internal operating hours, the ignition counter or a direct combustion chamber door contact. Certain configuration flags are also unmapped. ``Not identified'' does not establish that such information is absent from every possible encoding.
+The tested map has no reliable mappings for heating-circuit setpoints and temperatures, domestic-hot-water mode and temperature, buffer temperatures, the return setpoint, internal operating hours, the ignition counter, feed cycle and pause, the protection and input contacts, or the messages of the heating-circuit and buffer modules. Only the Touch shows these. Certain configuration flags are also unmapped. ``Not identified'' does not establish that such information is absent from every possible encoding.
 
-A synchronous nonzero comparison on the Touch actual/setpoint page during naturally occurring regulated operation would be particularly informative for \reg{56}, \reg{58}/\reg{60}/\reg{62} and \reg{68}. Actual actuator indications are needed for \reg{72}/\reg{76}/\reg{78}; contact colors, timing parameters or enable settings alone do not identify an active output. The corresponding Touch indication is missing for phase 10 and status 43. Unresolved interpretations remain hypotheses until then.
+A synchronous nonzero comparison on the Touch actual/setpoint page during naturally occurring regulated operation would be particularly informative for \reg{56} and \reg{68} and for intermediate values of \reg{58}/\reg{60}/\reg{62}. Actual actuator indications are needed for \reg{72} and \reg{76}. \reg{70} remained zero on the reference installation; an independent project reports the fuel store temperature in tenths of a degree there for a second installation (source P2). That finding has not been reproduced here. The corresponding Touch indication is missing for phase 10. Unresolved interpretations remain hypotheses until then.
 
 \section{Sources and version maintenance}
 \label{sec:sources}
 \par\noindent\begin{tabularx}{\linewidth}{@{}L{13mm}X@{}}
 \toprule\textbf{Ref.}&\textbf{Source and use}\\\midrule
-P1 & \href{https://github.com/mschabhuettl/gilles-hpk-ra-modbus/tree/03696e929aa14fee1007d7c630489978c27533fc}{Project revision 03696e9}: REGISTER\_MAP, REGISTER\_FINDINGS, HA\_VALIDATION, Modbus YAML and decoder. Source of device-specific observations.\\
+P1 & \href{https://github.com/mschabhuettl/gilles-hpk-ra-modbus/tree/f5676728f9730c07de580c73157833d38accbd08}{Project revision f567672}: register map, register findings, methodology and decoder. Source of device-specific observations.\\
+P2 & \href{https://github.com/viltie/gilles-modbus-ha}{viltie/gilles-modbus-ha}: independent observations on a second installation (\reg{70}, message 61). Not part of the evidence baseline.\\
 M1 & Modbus Organization: \href{https://www.modbus.org/file/secure/modbusprotocolspecification.pdf}{MODBUS Application Protocol Specification V1.1b3}, especially FC03 and exception responses. Source of the general Modbus PDU rules.\\
 M2 & Modbus Organization: \href{https://www.modbus.org/file/secure/messagingimplementationguide.pdf}{MODBUS Messaging on TCP/IP Implementation Guide V1.0b}. Source for MBAP and TCP message handling.\\
 G1 & \href{https://shop.baxi.se/documents/Gilles\%20Touch\%20-\%20manual\%20v5.25\%20(ENG).pdf}{Gilles Touch User Manual, version 5.25 and later}, section on O\textsubscript{2} at minimum and maximum output. Explains parameter terminology; does not confirm a Modbus address.\\\bottomrule
@@ -225,5 +226,5 @@ G1 & \href{https://shop.baxi.se/documents/Gilles\%20Touch\%20-\%20manual\%20v5.2
 
 Current changes are documented in the project changelog. Corrections must distinguish the address, data format, observation and remaining uncertainty. The DE and EN editions use the same register data file. Raw data and private installation identifiers do not belong in public examples.
 
-Version 0.1.0 is the first edition of this independent specification. Its text and LaTeX sources are provided under the project's MIT license; linked manufacturer and standards documents retain their own terms of use.
+Version 0.1.0 was the first edition of this independent specification. Version 0.2.0 removes all references to a particular client software, corrects the scale of \reg{58}/\reg{60}/\reg{62}, confirms \reg{46} as the message number and \reg{78} as the return pump, and refines the candidates for \reg{68}, \reg{70}, \reg{72} and \reg{76}. Its text and LaTeX sources are provided under the project's MIT license; linked manufacturer and standards documents retain their own terms of use.
 \end{document}

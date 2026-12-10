@@ -4,7 +4,7 @@
 
 Extended passive analysis revises several earlier register interpretations. This public summary contains only generalized technical findings. Raw observations remain private; time series, screenshots, specific operating times, durations and installation-specific measurements are not published. This summary alone therefore cannot support independent recalculation of the observed relationships.
 
-The [unofficial specification 0.1.0](spec/README.en.md) consolidates the 0.9.1 evidence baseline into a read-only implementation profile with PDF, LaTeX source and synthetic test vectors. Unresolved interpretations remain explicitly unconfirmed there as well.
+The [unofficial specification 0.2.0](spec/README.en.md) consolidates the 0.12.0 evidence baseline into a read-only implementation profile with PDF, LaTeX source and synthetic test vectors. Unresolved interpretations remain marked as hypotheses there.
 
 ## REG56: calculated O₂ target as a strong hypothesis
 

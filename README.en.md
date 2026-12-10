@@ -8,9 +8,9 @@ A community effort to document the Modbus TCP interface of the **Gilles Touch** 
 
 ## Unofficial interface specification
 
-[Specification 0.1.0](docs/spec/README.en.md) describes the read-only Modbus TCP profile, all 40 known logical values, state mappings and unresolved scales. It consolidates the 0.9.1 evidence baseline; this edition confirms no new register meanings and includes no new measurements. The document version is maintained separately from the project version.
+[Specification 0.2.0](docs/spec/README.en.md) describes the read-only Modbus TCP profile, all 40 known logical values, state mappings and message numbers. It is a pure interface specification without reference to any particular client software and consolidates the 0.12.0 evidence baseline.
 
-[English PDF](docs/spec/gilles-modbus-spec-v0.1.0-en.pdf) · [German PDF](docs/spec/gilles-modbus-spec-v0.1.0-de.pdf) · [LaTeX source ZIP](docs/spec/gilles-modbus-spec-v0.1.0-sources.zip). Both languages use the same `registers.json`; synthetic messages and decoder vectors can be checked offline. Independent community documentation, without manufacturer approval.
+[English PDF](docs/spec/gilles-modbus-spec-v0.2.0-en.pdf) · [German PDF](docs/spec/gilles-modbus-spec-v0.2.0-de.pdf) · [LaTeX source ZIP](docs/spec/gilles-modbus-spec-v0.2.0-sources.zip). Both languages use the same `registers.json`; synthetic messages and decoder vectors can be checked offline. Independent community documentation, without manufacturer approval.
 
 ## Anonymized register findings
 

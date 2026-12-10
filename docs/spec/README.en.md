@@ -2,15 +2,15 @@
 
 [Deutsch](README.md)
 
-Document version **0.1.0**, published on **27 November 2026**. The evidence baseline is project version **0.9.1**, commit `03696e929aa14fee1007d7c630489978c27533fc`. This edition consolidates existing findings; it confirms no new register function and includes no private telemetry.
+Document version **0.2.0**, published on **10 December 2026**. The evidence baseline is project version **0.12.0**, commit `f5676728f9730c07de580c73157833d38accbd08`. This edition is a pure interface specification without reference to any particular client software; it corrects the REG58/60/62 scale and adopts the REG46 and REG78 mappings confirmed on the Touch. It includes no private telemetry.
 
 | Edition | Download |
 |---|---|
-| German specification | [PDF](gilles-modbus-spec-v0.1.0-de.pdf) |
-| English specification | [PDF](gilles-modbus-spec-v0.1.0-en.pdf) |
-| Complete LaTeX sources | [ZIP](gilles-modbus-spec-v0.1.0-sources.zip) |
+| German specification | [PDF](gilles-modbus-spec-v0.2.0-de.pdf) |
+| English specification | [PDF](gilles-modbus-spec-v0.2.0-en.pdf) |
+| Complete LaTeX sources | [ZIP](gilles-modbus-spec-v0.2.0-sources.zip) |
 
-The document describes the observed FC03 read profile, the 40 known int32 values across 80 Modbus words, MBAP and word order, phases and status codes, error handling and synthetic telegrams. Verified identifications, strong hypotheses and unknown functions remain explicitly distinct. REG58/60/62 scaling is still unresolved. This specification is not manufacturer approval and defines no write operations.
+The document describes the observed FC03 read profile, the 40 known int32 values across 80 Modbus words, MBAP and word order, phases and status codes, error handling and synthetic telegrams. Verified identifications, strong hypotheses and unknown functions remain explicitly distinct. This specification is not manufacturer approval and defines no write operations.
 
 ## Build and check
 

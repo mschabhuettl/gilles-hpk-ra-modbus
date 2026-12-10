@@ -4,7 +4,7 @@
 
 Eine erweiterte passive Auswertung korrigiert mehrere frühere Registerdeutungen. Diese öffentliche Zusammenfassung enthält ausschließlich verallgemeinerte technische Befunde. Rohbeobachtungen bleiben privat; Messreihen, Screenshots, konkrete Betriebszeitpunkte, Laufzeiten und anlagenspezifische Messwerte werden nicht veröffentlicht. Die Zusammenfassung allein erlaubt daher keine unabhängige Nachrechnung der beobachteten Zusammenhänge.
 
-Die [inoffizielle Spezifikation 0.1.0](spec/README.md) fasst den Befundstand 0.9.1 als lesendes Implementierungsprofil mit PDF, LaTeX-Quelle und synthetischen Prüfvektoren zusammen. Offene Deutungen bleiben auch dort ausdrücklich unbestätigt.
+Die [inoffizielle Spezifikation 0.2.0](spec/README.md) fasst den Befundstand 0.12.0 als lesendes Implementierungsprofil mit PDF, LaTeX-Quelle und synthetischen Prüfvektoren zusammen. Offene Deutungen bleiben dort als Hypothesen gekennzeichnet.
 
 ## REG56: berechneter O₂-Sollwert als starke Hypothese
 

@@ -2,15 +2,15 @@
 
 [English](README.en.md)
 
-Dokumentversion **0.1.0**, veröffentlicht am **27. November 2026**. Befundbasis ist der Projektstand **0.9.1**, Commit `03696e929aa14fee1007d7c630489978c27533fc`. Diese Ausgabe fasst vorhandene Erkenntnisse zusammen; sie bestätigt keine neue Registerfunktion und enthält keine private Telemetrie.
+Dokumentversion **0.2.0**, veröffentlicht am **10. Dezember 2026**. Befundbasis ist der Projektstand **0.12.0**, Commit `f5676728f9730c07de580c73157833d38accbd08`. Diese Ausgabe ist eine reine Schnittstellenspezifikation ohne Bezug auf eine bestimmte Clientsoftware; sie korrigiert die Skala von REG58/60/62 und übernimmt die am Touch bestätigten Zuordnungen von REG46 und REG78. Sie enthält keine private Telemetrie.
 
 | Ausgabe | Download |
 |---|---|
-| Deutsche Spezifikation | [PDF](gilles-modbus-spec-v0.1.0-de.pdf) |
-| English specification | [PDF](gilles-modbus-spec-v0.1.0-en.pdf) |
-| Vollständige LaTeX-Quellen | [ZIP](gilles-modbus-spec-v0.1.0-sources.zip) |
+| Deutsche Spezifikation | [PDF](gilles-modbus-spec-v0.2.0-de.pdf) |
+| English specification | [PDF](gilles-modbus-spec-v0.2.0-en.pdf) |
+| Vollständige LaTeX-Quellen | [ZIP](gilles-modbus-spec-v0.2.0-sources.zip) |
 
-Das Dokument beschreibt das beobachtete FC03-Leseprofil, die 40 bekannten int32-Werte in 80 Modbus-Wörtern, MBAP und Wortreihenfolge, Phasen und Statuscodes, Fehlerbehandlung sowie synthetische Telegramme. Verifizierte Zuordnungen, starke Hypothesen und offene Funktionen bleiben ausdrücklich unterscheidbar. Die Skalen von REG58/60/62 sind weiterhin ungeklärt. Die Spezifikation ist keine Herstellerfreigabe und definiert keine Schreibzugriffe.
+Das Dokument beschreibt das beobachtete FC03-Leseprofil, die 40 bekannten int32-Werte in 80 Modbus-Wörtern, MBAP und Wortreihenfolge, Phasen und Statuscodes, Fehlerbehandlung sowie synthetische Telegramme. Verifizierte Zuordnungen, starke Hypothesen und offene Funktionen bleiben ausdrücklich unterscheidbar. Die Spezifikation ist keine Herstellerfreigabe und definiert keine Schreibzugriffe.
 
 ## Bauen und prüfen
 
