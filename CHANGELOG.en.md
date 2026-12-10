@@ -10,7 +10,9 @@ All notable findings during the reverse engineering of the Gilles Touch Modbus m
 
 **From the full recorder history:** REG76 pulses after roughly one hour of accumulated burner runtime and additionally once a day at a fixed time – new candidate ash discharge, unconfirmed. REG72 is active exactly once per start during ignition without exception (✓). Code 10 is rare and occurred only in the shutdown path with message 43. The constant O₂ value in standby is an idle value of the unheated lambda probe.
 
-**Home Assistant:** message 43 is treated as a normal state with plain text and no longer triggers a fault notification; the REG78 entities keep their historical names, entity IDs and `unique_id` but represent the return pump. Still open: the comparisons during regulation (REG56, REG68, intermediate fan values) and the actuator indicators for REG72 and REG76. Private operating data and screenshots remain unpublished.
+**Home Assistant:** message 43 is treated as a normal state with plain text and no longer triggers a fault notification; the REG78 entities keep their historical names, entity IDs and `unique_id` but represent the return pump. **Third-party finding:** the independent project [viltie/gilles-modbus-ha](https://github.com/viltie/gilles-modbus-ha) builds on this register map and reports REG70 as fuel store temperature (×0.1 °C) for a second installation, and independently code 61 as "Puffertemperatur erreicht". REG70 is listed here as an unconfirmed candidate because it stays zero on the reference installation.
+
+Still open: the comparisons during regulation (REG56, REG68, intermediate fan values) and the actuator indicators for REG72 and REG76. Private operating data and screenshots remain unpublished.
 
 ## [0.11.0] — 2026-12-10 — Air values in whole percent, new candidates and notifications
 

@@ -10,7 +10,9 @@ Alle nennenswerten Erkenntnisse während des Reverse Engineerings der Gilles-Tou
 
 **Aus der gesamten Recorder-Historie:** REG76 pulst nach rund einer Stunde aufsummierter Brennerlaufzeit und zusätzlich täglich zu fester Uhrzeit – neuer Kandidat Ascheaustragung, unbestätigt. REG72 ist ausnahmslos einmal je Start während der Zündung aktiv (✓). Code 10 ist selten und trat nur im Abschaltpfad mit Meldung 43 auf. Der konstante O₂-Wert im Standby ist ein Ruhewert der unbeheizten Lambdasonde.
 
-**Home Assistant:** Meldung 43 wird als normaler Zustand mit Klartext geführt und löst keine Störungsmeldung mehr aus; die REG78-Entitäten behalten ihre historischen Namen, Entity-IDs und `unique_id`, bedeuten aber die Rücklaufpumpe. Offen bleiben die Abgleiche im Regelbetrieb (REG56, REG68, Zwischenwerte der Gebläse) und die Aktoranzeige zu REG72 und REG76. Private Betriebsdaten und Bildschirmfotos bleiben unveröffentlicht.
+**Home Assistant:** Meldung 43 wird als normaler Zustand mit Klartext geführt und löst keine Störungsmeldung mehr aus; die REG78-Entitäten behalten ihre historischen Namen, Entity-IDs und `unique_id`, bedeuten aber die Rücklaufpumpe. **Fremdbefund:** Das unabhängige Projekt [viltie/gilles-modbus-ha](https://github.com/viltie/gilles-modbus-ha) baut auf dieser Registermap auf und meldet für eine zweite Anlage REG70 als Brennstofflager-Temperatur (×0,1 °C) sowie unabhängig Code 61 als „Puffertemperatur erreicht“. REG70 ist hier als unbestätigter Kandidat eingetragen, da es an der Referenzanlage null bleibt.
+
+Offen bleiben die Abgleiche im Regelbetrieb (REG56, REG68, Zwischenwerte der Gebläse) und die Aktoranzeige zu REG72 und REG76. Private Betriebsdaten und Bildschirmfotos bleiben unveröffentlicht.
 
 ## [0.11.0] — 2026-12-10 — Luftwerte in ganzen Prozent, neue Kandidaten und Meldungen
 
