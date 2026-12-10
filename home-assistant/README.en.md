@@ -11,9 +11,10 @@ These files cover the Gilles packages and operating diagnostics updated on **Hom
 | `modbus.yaml` | HA package: 40 raw sensors and seven state templates with availability checks |
 | `gilles_derived.yaml` | HA package: timestamps of the last directly observed start and REG78 rising edge |
 | `helpers.json` | Native helpers and one SQL sensor for the HA UI or Home Assistant MCP |
-| `automations.yaml` | Four native counter/diagnostic automations to create or update individually |
+| `automations.yaml` | Seven native automations: four counting/diagnostic automations plus daily report, limit and fault/change notifications; create or update individually in the automation manager |
+| `scripts.yaml` | Script `gilles_meldung_senden`: single delivery point for all notifications |
 | `entity_ids.json` | Entity IDs used by the examples and their YAML `unique_id` mapping |
-| `dashboard.yaml` | Overview, burner, operating statistics, investigation and parameter views |
+| `dashboard.yaml` | Dashboard with overview, burner, operating statistics, detective work, parameters and notifications |
 
 The helper JSON is **not an HA YAML package** or a `.storage` export. Installing the packages alone does not create every dashboard sensor.
 
@@ -81,6 +82,21 @@ The warning sensors and dashboard do not send notifications themselves. An exist
 
 The follow-up of natural burner cycles confirms the running diagnostic minimum and recorded start counting. Operation without a temperature warning does not by itself test actual execution of the activation delay or hysteresis. See the [validation report](../docs/HA_VALIDATION.en.md) for observed cases and remaining limits.
 
+## Notifications: daily report, limits and faults (0.11.0)
+
+A replacement for the controller's built-in e-mail service, which may stop delivering depending on the mail provider. Everything is strictly read-only.
+
+- **Daily report** (`automation.gilles_tagesbericht`): a morning summary of all temperatures, targets and actual values, air values, phase, mode, message code, starts and daily extremes. Switch off with `input_boolean.gilles_tagesbericht_aktiv`; `input_boolean.gilles_tagesbericht_push` decides whether the report is also pushed.
+- **Limit notifications** (`automation.gilles_grenzwertmeldungen`): boiler too hot/too cold, flue gas too hot, return too cold, O₂ during heating too low/too high. The limits are the six `input_number.gilles_grenze_…` helpers, adjusted in the "Meldungen" dashboard view. Each limit must be violated for a hold time; O₂ is evaluated only during regulation. Switch off with `input_boolean.gilles_grenzwertmeldungen_aktiv`.
+- **Fault and change notifications** (`automation.gilles_stoerungs_und_aenderungsmeldungen`): unknown message code in REG46, door code present for an extended time, unknown phase code, operating-mode change and any change of a parameter register.
+- **Delivery** (`script.gilles_meldung_senden`): always creates a persistent HA notification and a logbook entry, optionally a push to a notify entity. Replace `notify.YOUR_DEVICE` with your own entity. E-mail delivery (for example SMTP notify) is added in this one place only; the automations stay unchanged.
+
+The default limits are starting values, not manufacturer limits. They replace neither safety temperature limiters nor the controller's own fault display. No limit notification is sent while Modbus data are missing; the data-quality indicator remains authoritative for that.
+
+Migration: create the nine new helpers from `helpers.json` first, then the script, then the three automations, finally the dashboard view. Existing entities are not modified.
+
+**Air value scaling corrected:** `scale: 1` and `precision: 0` for REG58/60/62 (previously 0.1/1). After reloading, primary air and induced draft show whole percent. Entity IDs and `unique_id` are unchanged; long-term statistics contain a factor-10 step at the changeover. REG76 is now read every five seconds because its pulses are shorter than the old interval. Entities with `asche…` in their names still represent REG78, for which a pump is now the candidate; they will be renamed only after a Touch comparison.
+
 ## Statistics limits and unresolved registers
 
 The four statistics helpers for boiler minimum, boiler maximum, flue-gas maximum and O₂ minimum now retain up to **10,000 instead of 4,000 samples**, with `max_age: 24 h` unchanged. Frequent changes can cause the sample limit to evict older values before the time window expires. The “24 h” label therefore does not guarantee a full 24 hours. Update only the existing helpers' `sampling_size` option, preserving entity IDs and history. Check `age_coverage_ratio` and `buffer_usage_ratio` again after reloading. More buffer capacity cannot replace missing source readings.
@@ -99,7 +115,7 @@ The SQL integration reads the default Recorder database; the portable definition
 
 During migration, preserve consumers and the identity of `sensor.gilles_brennstarts_24h`. Clearly distinguish the previous statistics helper and verify the SQL sensor before removing the old definition after a dependency check. Do not purge Recorder history. Do not reset daily, weekly, monthly or lifetime counters or retrospectively overwrite them from the SQL count.
 
-**REG78 remains a hypothesis:** Extended active intervals contradict its previous interpretation as the ash screw's immediate running state. Existing IDs containing `asche…` remain for compatibility. Their values and timestamps represent observed REG78 edges, not verified physical ash discharge operations. Further anonymized findings and pending Touch comparisons are documented in [REGISTER_FINDINGS](../docs/REGISTER_FINDINGS.en.md).
+**REG78 is the return pump (confirmed on the Touch in 0.12.0):** Existing IDs containing `asche…` are retained for compatibility. Their values, counters and timestamps represent switch-on edges of the return pump, not ash discharges. Message 43 ("Kesseltemperatur erreicht") is treated as a normal state since 0.12.0 and does not trigger a fault notification. Further anonymized findings and open Touch comparisons are in [REGISTER_FINDINGS](../docs/REGISTER_FINDINGS.en.md).
 
 The [SQL integration](https://www.home-assistant.io/integrations/sql/) runs the new start query. The previous approach's buffer and difference semantics are documented in [Statistics](https://www.home-assistant.io/integrations/statistics/); [History Stats](https://www.home-assistant.io/integrations/history_stats/) counts state intervals with different boundary semantics.
 

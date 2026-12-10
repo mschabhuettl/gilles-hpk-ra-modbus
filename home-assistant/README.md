@@ -11,9 +11,10 @@ Diese Dateien bilden die Gilles-Pakete und die auf **Home Assistant 2026.11.1** 
 | `modbus.yaml` | HA-Paket: 40 Rohsensoren und sieben Zustandsvorlagen mit Verfügbarkeitsprüfung |
 | `gilles_derived.yaml` | HA-Paket: Zeitstempel des letzten direkt beobachteten Starts und der letzten REG78-Einschaltflanke |
 | `helpers.json` | Native Helfer und ein SQL-Sensor für HA-Oberfläche bzw. Home Assistant MCP |
-| `automations.yaml` | Vier native Zähl-/Diagnoseautomationen; einzeln in der Automationsverwaltung anlegen oder aktualisieren |
+| `automations.yaml` | Sieben native Automationen: vier Zähl-/Diagnoseautomationen sowie Tagesbericht, Grenzwert- und Störungs-/Änderungsmeldungen; einzeln in der Automationsverwaltung anlegen oder aktualisieren |
+| `scripts.yaml` | Skript `gilles_meldung_senden`: zentraler Zustellweg aller Meldungen |
 | `entity_ids.json` | Verwendete Entity-IDs und Zuordnung zu den YAML-`unique_id` |
-| `dashboard.yaml` | Dashboard mit Übersicht, Brenner, Betriebsstatistik, Detektivarbeit und Parametern |
+| `dashboard.yaml` | Dashboard mit Übersicht, Brenner, Betriebsstatistik, Detektivarbeit, Parametern und Meldungen |
 
 Die JSON-Helferdefinition ist **kein HA-YAML-Paket** und kein `.storage`-Export. Pakete allein erzeugen deshalb noch nicht alle Dashboard-Sensoren.
 
@@ -81,6 +82,21 @@ Die Warnsensoren und das Dashboard versenden selbst keine Benachrichtigungen. Ei
 
 Die Nachprüfung natürlicher Brennzyklen bestätigt die laufende Diagnoseminimum-Basis und die aufgezeichnete Startzählung. Ein Betrieb ohne Temperaturwarnung prüft jedoch nicht automatisch die tatsächliche Ausführung ihrer Einschaltverzögerung oder Hysterese. Die beobachteten Fälle und verbleibenden Grenzen stehen im [Prüfbericht](../docs/HA_VALIDATION.md).
 
+## Meldungen: Tagesbericht, Grenzwerte und Störungen (0.11.0)
+
+Ersatz für den in der Steuerung eingebauten E-Mail-Dienst, der je nach Mailanbieter nicht mehr zustellt. Alles arbeitet ausschließlich lesend.
+
+- **Tagesbericht** (`automation.gilles_tagesbericht`): täglich morgens eine Zusammenfassung aller Temperaturen, Soll-/Istwerte, Luftwerte, Phase, Modus, Meldecode, Starts und Tagesextreme. Abschaltbar über `input_boolean.gilles_tagesbericht_aktiv`; `input_boolean.gilles_tagesbericht_push` entscheidet, ob der Bericht zusätzlich als Push gesendet wird.
+- **Grenzwertmeldungen** (`automation.gilles_grenzwertmeldungen`): Kessel zu hoch/zu niedrig, Abgas zu hoch, Rücklauf zu niedrig, O₂ im Heizbetrieb zu niedrig/zu hoch. Die Grenzen sind die sechs Helfer `input_number.gilles_grenze_…` und werden in der Dashboard-Ansicht „Meldungen“ eingestellt. Jede Grenze muss eine Haltezeit lang verletzt sein; O₂ wird nur im Regelbetrieb bewertet. Abschaltbar über `input_boolean.gilles_grenzwertmeldungen_aktiv`.
+- **Störungs- und Änderungsmeldungen** (`automation.gilles_stoerungs_und_aenderungsmeldungen`): unbekannter Meldecode in REG46, länger anstehender Türcode, unbekannter Phasencode, Wechsel des Betriebsmodus und jede Änderung eines Parameterregisters.
+- **Zustellung** (`script.gilles_meldung_senden`): erzeugt immer eine dauerhafte HA-Benachrichtigung und einen Logbucheintrag, optional einen Push an eine Notify-Entität. `notify.YOUR_DEVICE` durch die eigene Entität ersetzen. Ein E-Mail-Versand (z. B. SMTP-Notify) wird nur an dieser einen Stelle ergänzt; die Automationen bleiben unverändert.
+
+Die voreingestellten Grenzen sind Startwerte, keine Herstellergrenzen. Sie ersetzen weder Sicherheitstemperaturbegrenzer noch die Störungsanzeige der Steuerung. Bei fehlenden Modbus-Daten kommt keine Grenzwertmeldung; die Datenqualitätsanzeige bleibt dafür maßgeblich.
+
+Migration: zuerst die neun neuen Helfer aus `helpers.json` anlegen, dann das Skript, dann die drei Automationen, zuletzt die Dashboard-Ansicht. Bestehende Entitäten werden nicht verändert.
+
+**Skalierung der Luftwerte korrigiert:** `scale: 1` und `precision: 0` für REG58/60/62 (bisher 0,1/1). Nach dem Neuladen zeigen Primärluft und Saugzug ganze Prozent. Entity-IDs und `unique_id` bleiben gleich; die Langzeitstatistik enthält an der Umstellung einen Sprung um den Faktor 10. REG76 wird jetzt alle fünf Sekunden gelesen, weil seine Impulse kürzer als das alte Intervall sind. Die Entitäten mit `asche…` im Namen bilden weiterhin REG78 ab, für das jetzt eine Pumpe als Kandidat gilt; sie werden erst nach einem Touch-Abgleich umbenannt.
+
 ## Statistikgrenzen und ungesicherte Register
 
 Die vier Statistikhelfer für Kesselminimum, Kesselmaximum, Abgasmaximum und O₂-Minimum speichern jetzt bis zu **10.000 statt 4.000 Stichproben** bei unverändertem `max_age: 24 h`. Bei häufigen Änderungen kann die Stichprobengrenze ältere Werte vor Ablauf des Zeitfensters verdrängen. Die Beschriftung „24 h“ garantiert daher keine vollständigen 24 Stunden. Bei bestehenden Installationen nur die Option `sampling_size` des jeweiligen Helfers aktualisieren; Entity-ID und Historie erhalten. Nach dem Neuladen `age_coverage_ratio` und `buffer_usage_ratio` erneut prüfen. Ein größerer Puffer ersetzt keine fehlenden Quelldaten.
@@ -99,7 +115,7 @@ Die SQL-Integration liest die Standard-Recorder-Datenbank; der portable Eintrag 
 
 Bei der Migration vorhandene Verweise und die Identität von `sensor.gilles_brennstarts_24h` erhalten. Den bisherigen Statistikhelfer zunächst eindeutig kennzeichnen und den SQL-Sensor prüfen, bevor die alte Definition nach Abhängigkeitsprüfung entfernt wird. Keine Recorder-Historie löschen. Tages-, Wochen-, Monats- und Gesamtzähler weder zurücksetzen noch aus der SQL-Zahl rückwirkend überschreiben.
 
-**REG78 bleibt eine Hypothese:** Längere Aktivintervalle widersprechen der bisherigen Deutung als unmittelbarer Laufzustand der Ascheschnecke. Bestehende IDs mit `asche…` bleiben aus Kompatibilitätsgründen erhalten. Ihre Werte und Zeitstempel stehen für beobachtete REG78-Flanken, nicht für nachgewiesene mechanische Austragungsvorgänge. Weitere anonymisierte Erkenntnisse und offene Touch-Abgleiche stehen in [REGISTER_FINDINGS](../docs/REGISTER_FINDINGS.md).
+**REG78 ist die Rücklaufpumpe (0.12.0 am Touch bestätigt):** Bestehende IDs mit `asche…` bleiben aus Kompatibilitätsgründen erhalten. Ihre Werte, Zähler und Zeitstempel stehen für Einschaltflanken der Rücklaufpumpe, nicht für Ascheaustragungen. Meldung 43 („Kesseltemperatur erreicht“) gilt seit 0.12.0 als Normalzustand und löst keine Störungsmeldung aus. Weitere anonymisierte Erkenntnisse und offene Touch-Abgleiche stehen in [REGISTER_FINDINGS](../docs/REGISTER_FINDINGS.md).
 
 Die [SQL-Integration](https://www.home-assistant.io/integrations/sql/) führt die neue Startzählung aus. Die Puffer- und Differenzsemantik des früheren Ansatzes steht in der [Statistik-Dokumentation](https://www.home-assistant.io/integrations/statistics/); [History Stats](https://www.home-assistant.io/integrations/history_stats/) zählt Zustandsintervalle mit anderer Grenzsemantik.
 

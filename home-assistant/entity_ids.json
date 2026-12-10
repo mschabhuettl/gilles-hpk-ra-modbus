@@ -90,12 +90,27 @@
     "diagnose_startphase_minuten": "sensor.gilles_startphase_minuten",
     "diagnose_startphase_zu_lang": "binary_sensor.gilles_startphase_zu_lang",
     "diagnose_temperaturanstieg_fehlt": "binary_sensor.gilles_temperaturanstieg_fehlt",
-    "diagnose_kesseltrend_10min": "sensor.gilles_kesseltemperatur_trend_10min"
+    "diagnose_kesseltrend_10min": "sensor.gilles_kesseltemperatur_trend_10min",
+    "limit_kessel_max": "input_number.gilles_grenze_kessel_max",
+    "limit_kessel_min": "input_number.gilles_grenze_kessel_min",
+    "limit_abgas_max": "input_number.gilles_grenze_abgas_max",
+    "limit_ruecklauf_min": "input_number.gilles_grenze_ruecklauf_min",
+    "limit_o2_min": "input_number.gilles_grenze_o2_min",
+    "limit_o2_max": "input_number.gilles_grenze_o2_max",
+    "notify_limits_enabled": "input_boolean.gilles_grenzwertmeldungen_aktiv",
+    "notify_daily_enabled": "input_boolean.gilles_tagesbericht_aktiv",
+    "notify_daily_push": "input_boolean.gilles_tagesbericht_push"
   },
   "automations": {
     "Gilles Brennstarts erfassen": "automation.gilles_brennstarts_erfassen",
     "Gilles Ascheaustragungen erfassen": "automation.gilles_ascheaustragungen_erfassen",
     "Gilles Brennstart Diagnosebasis": "automation.gilles_brennstart_diagnosebasis",
-    "Gilles Registerbeobachtung im Brennbetrieb": "automation.gilles_registerbeobachtung_im_brennbetrieb"
+    "Gilles Registerbeobachtung im Brennbetrieb": "automation.gilles_registerbeobachtung_im_brennbetrieb",
+    "Gilles Tagesbericht": "automation.gilles_tagesbericht",
+    "Gilles Grenzwertmeldungen": "automation.gilles_grenzwertmeldungen",
+    "Gilles Stoerungs- und Aenderungsmeldungen": "automation.gilles_stoerungs_und_aenderungsmeldungen"
+  },
+  "scripts": {
+    "gilles_meldung_senden": "script.gilles_meldung_senden"
   }
 }

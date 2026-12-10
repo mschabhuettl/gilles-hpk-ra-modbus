@@ -4,7 +4,7 @@
 
 Community-Projekt zur Dokumentation der Modbus-TCP-Schnittstelle der **Gilles Touch** Steuerung in Gilles-Biomasse-Heizungen (HPK-RA-Serie) — inklusive Home-Assistant-Integration.
 
-> **Registerstatus:** 25 von 40 Registern historisch verifiziert (✓✓), 9 stark vermutet (✓), 4 mit unklarer Semantik (?), 2 bisher 0. REG56 ist ein starker O₂-Sollwert-Kandidat; die bisher sichere Asche-Zuordnung von REG78 wurde zurückgenommen. Die Skalierung von REG58/60/62 bleibt offen.
+> **Registerstatus:** 27 von 40 Registern verifiziert (✓✓), 9 stark vermutet (✓), 2 mit unklarer Semantik (?), 2 bisher 0. Seit 0.12.0 am Touch bestätigt: REG46 ist die Nummer der anstehenden Kesselmeldung, REG78 die Rücklaufpumpe. REG56 ist ein starker O₂-Sollwert-Kandidat. Die Skalierung von REG58/60/62 ist seit 0.11.0 auf ganze Prozent korrigiert; für REG68 (Einschubmenge), REG72 (Zündung) und REG76 (Ascheaustragung) gibt es konkrete, noch unbestätigte Kandidaten.
 
 ## Inoffizielle Schnittstellenspezifikation
 
@@ -14,7 +14,7 @@ Die [Spezifikation 0.1.0](docs/spec/README.md) beschreibt das lesende Modbus-TCP
 
 ## Anonymisierte Register-Erkenntnisse
 
-[Erkenntnisse und offene Prüfungen](docs/REGISTER_FINDINGS.md): O₂-Sollwert-Hypothese für REG56, nichtmonotones REG68, aktive REG76-Pulse und Widerspruch zur Aschemotor-Deutung von REG78. REG46=61 ist ein Kandidat für die Meldung „Puffertemperatur erreicht“. Die rollierende 24-h-Startzählung verwendet jetzt direkt aufgezeichnete Übergänge `0→1` im Recorder. Die Startdiagnose vergleicht den Wiederanstieg mit dem tiefsten beobachteten Kesselwert seit dem Start; Trendhysterese und Einschaltverzögerung unterdrücken kurze Schwankungen. Eine eigene O₂-Statistik berücksichtigt nur die Heizphase. Die breitere passive Auswertung stützt REG56 weiterhin als O₂-Sollwert-Kandidaten, ohne seine Vertrauensstufe anzuheben. Private Betriebsverläufe und Screenshots werden nicht veröffentlicht.
+[Erkenntnisse und offene Prüfungen](docs/REGISTER_FINDINGS.md): O₂-Sollwert-Hypothese für REG56, nichtmonotones REG68, aktive REG76-Pulse und REG78 als bestätigte Rücklaufpumpe. REG46 ist die am Touch bestätigte Meldungsnummer (61 = „Puffertemperatur erreicht“). Die rollierende 24-h-Startzählung verwendet jetzt direkt aufgezeichnete Übergänge `0→1` im Recorder. Die Startdiagnose vergleicht den Wiederanstieg mit dem tiefsten beobachteten Kesselwert seit dem Start; Trendhysterese und Einschaltverzögerung unterdrücken kurze Schwankungen. Eine eigene O₂-Statistik berücksichtigt nur die Heizphase. Die breitere passive Auswertung stützt REG56 weiterhin als O₂-Sollwert-Kandidaten, ohne seine Vertrauensstufe anzuheben. Private Betriebsverläufe und Screenshots werden nicht veröffentlicht.
 
 Die [Nachprüfung natürlicher Brennzyklen](docs/HA_VALIDATION.md) bestätigt die laufende Minimum-Basis, die aufgezeichnete Startzählung und das phasenbezogene O₂-Minimum einschließlich des Ablaufs alter Tiefstwerte. Niedrige O₂-Werte wurden auch innerhalb der Heizphase aufgezeichnet; der Zahlenwert allein kennzeichnet daher keinen Standbyzustand. Die tatsächliche Auslösung der Warnverzögerung bleibt mangels passendem Alarmfall ungeprüft.
 
@@ -48,9 +48,10 @@ Mit der HA-Integration auf einen Blick sichtbar:
 - **Abgastemperatur** und **Rücklauftemperatur** (Live)
 - **Restsauerstoff (O₂)** und die zugeordneten Verbrennungsparameter
 - **Brennzyklus-Phase** als Klartext: Vorlüften, Zündung, Anbrennen, Heizen regeln, Ausbrennen, Auskühlen
-- **Luft-/Saugzug-Werte** (Skalierungen von REG58/60/62 noch am Touch abgleichen)
+- **Luft-/Saugzug-Werte** (ganze Prozent seit 0.11.0)
+- **Meldungen**: täglicher Statusbericht, einstellbare Grenzwerte und Störungs-/Änderungsmeldungen als Ersatz für den E-Mail-Dienst der Steuerung
 - **Indirekter Brennraumtür-Hinweis** (REG46=35 historisch bei offener Tür beobachtet; unbekannte Codes ergeben keine sichere Türposition)
-- **REG78-Signal und Einschaltflanken** (bisher als Ascheaustragung bezeichnet; Funktion wieder offen)
+- **REG78-Signal und Einschaltflanken** (historisch als Ascheaustragung bezeichnet; bestätigt: Rücklaufpumpe)
 - **Betriebsmodus**: Handbetrieb, Puffer/Boiler, Automatik (weitere noch nicht beobachtet)
 
 ## Schnellstart

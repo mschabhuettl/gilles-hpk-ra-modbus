@@ -200,4 +200,282 @@
       name: Gilles Registerabgleich
   max: 5
   mode: queued
+# Notifications (0.11.0). All delivery goes through script.gilles_meldung_senden; see scripts.yaml.
+- alias: Gilles Tagesbericht
+  description: Sendet taeglich um 07:00 eine Statusuebersicht aller Gilles-Werte ueber script.gilles_meldung_senden.
+    Push nur wenn input_boolean.gilles_tagesbericht_push an ist.
+  mode: single
+  triggers:
+  - trigger: time
+    at: 07:00:00
+  conditions:
+  - condition: state
+    entity_id: input_boolean.gilles_tagesbericht_aktiv
+    state: 'on'
+  actions:
+  - variables:
+      text: '{% macro v(e, u='''') %}{% set s = states(e) %}{{ ''n/v'' if s in [''unknown'',''unavailable''] else
+        s ~ u }}{% endmacro %}{% set ls = states(''sensor.gilles_brennstart_letzter'')|as_datetime(none) %}Stand
+        {{ now().strftime(''%d.%m.%Y %H:%M'') }}
 
+        Zustand: {{ v(''sensor.gilles_anlagen_zustand'') }} | Modus: {{ v(''sensor.gilles_boiler_status'') }} |
+        Phase: {{ v(''sensor.gilles_brenn_phase'') }} | Meldecode: {{ v(''sensor.gilles_status_bitmap'') }}
+
+        Kessel: {{ v(''sensor.gilles_kesseltemperatur'','' °C'') }} (24h {{ v(''sensor.gilles_kessel_24h_min'')
+        }}–{{ v(''sensor.gilles_kessel_24h_max'','' °C'') }}), Soll aktiv {{ v(''sensor.gilles_kessel_soll_live'',''
+        °C'') }}
+
+        Ruecklauf: {{ v(''sensor.gilles_rucklauftemperatur'','' °C'') }} | Spreizung: {{ v(''sensor.gilles_spreizung'',''
+        K'') }}
+
+        Abgas: {{ v(''sensor.gilles_abgastemperatur'','' °C'') }} (24h max {{ v(''sensor.gilles_abgas_24h_max'',''
+        °C'') }}), Soll aktiv {{ v(''sensor.gilles_abgas_soll_live_vermutet'','' °C'') }}
+
+        O2: {{ v(''sensor.gilles_o2_ist'','' %'') }} | O2 Heizbetrieb 24h min: {{ v(''sensor.gilles_o2_heizbetrieb_24h_min'',''
+        %'') }}
+
+        Luft: Primaer {{ v(''sensor.gilles_primar_ist_vermutet'','' %'') }}, Sekundaer {{ v(''sensor.gilles_sekundar_ist_vermutet'',''
+        %'') }}, Saugzug {{ v(''sensor.gilles_saugzug_ist_vermutet'','' %'') }}
+
+        Brennstarts: heute {{ v(''sensor.gilles_brennstarts_heute'') }}, 24h {{ v(''sensor.gilles_brennstarts_24h'')
+        }}, Woche {{ v(''sensor.gilles_brennstarts_woche'') }} | Brennzeit heute {{ states(''sensor.gilles_brennzeit_heute'')|float(0)|round(1)
+        }} h, 7 Tage {{ states(''sensor.gilles_brennzeit_7d'')|float(0)|round(1) }} h
+
+        Letzter Brennstart: {{ (ls|as_local).strftime(''%d.%m. %H:%M'') if ls else ''n/v'' }}
+
+        Sollwerte: Kessel Tag {{ v(''sensor.gilles_kessel_soll_tag'') }} / Nacht {{ v(''sensor.gilles_kessel_soll_nacht'',''
+        °C'') }}, Abgas {{ v(''sensor.gilles_abgas_soll_min'') }}–{{ v(''sensor.gilles_abgas_soll_max'','' °C'')
+        }}, O2 {{ v(''sensor.gilles_o2_max'') }}–{{ v(''sensor.gilles_o2_min'','' %'') }}
+
+        Grenzwerte: Kessel {{ v(''input_number.gilles_grenze_kessel_min'') }}–{{ v(''input_number.gilles_grenze_kessel_max'',''
+        °C'') }}, Abgas max {{ v(''input_number.gilles_grenze_abgas_max'','' °C'') }}, Ruecklauf min {{ v(''input_number.gilles_grenze_ruecklauf_min'',''
+        °C'') }}, O2 Heizbetrieb {{ v(''input_number.gilles_grenze_o2_min'') }}–{{ v(''input_number.gilles_grenze_o2_max'',''
+        %'') }}
+
+        Hinweise: {{ [''binary_sensor.gilles_messwerte_unplausibel'',''binary_sensor.gilles_haeufige_brennstarts'',''binary_sensor.gilles_startphase_zu_lang'',''binary_sensor.gilles_temperaturanstieg_fehlt'',''binary_sensor.gilles_brennraumtur'']|select(''is_state'',''on'')|map(''state_attr'',''friendly_name'')|join('',
+        '') or ''keine'' }}{{ '''' if is_state(''binary_sensor.gilles_messdaten_verfuegbar'',''on'') else '' | ACHTUNG:
+        Messdaten nicht verfuegbar'' }}'
+  - action: script.gilles_meldung_senden
+    data:
+      titel: Gilles Heizung · Tagesbericht
+      nachricht: '{{ text }}'
+      kennung: gilles_tagesbericht
+      push: '{{ is_state(''input_boolean.gilles_tagesbericht_push'', ''on'') }}'
+- alias: Gilles Grenzwertmeldungen
+  description: Meldet, wenn ein Messwert seinen einstellbaren Grenzwert (Helfer gilles_grenze_*) fuer die
+    jeweilige Mindestdauer ueber- oder unterschreitet. O2 wird nur im Heizbetrieb (Phase 7) bewertet. Uebergaenge
+    aus unknown/unavailable loesen keine Meldung aus.
+  mode: queued
+  max: 10
+  triggers:
+  - trigger: numeric_state
+    id: kessel_hoch
+    entity_id: sensor.gilles_kesseltemperatur
+    above: input_number.gilles_grenze_kessel_max
+    for:
+      minutes: 2
+  - trigger: numeric_state
+    id: kessel_tief
+    entity_id: sensor.gilles_kesseltemperatur
+    below: input_number.gilles_grenze_kessel_min
+    for:
+      minutes: 5
+  - trigger: numeric_state
+    id: abgas_hoch
+    entity_id: sensor.gilles_abgastemperatur
+    above: input_number.gilles_grenze_abgas_max
+    for:
+      minutes: 1
+  - trigger: numeric_state
+    id: ruecklauf_tief
+    entity_id: sensor.gilles_rucklauftemperatur
+    below: input_number.gilles_grenze_ruecklauf_min
+    for:
+      minutes: 10
+  - trigger: numeric_state
+    id: o2_tief
+    entity_id: sensor.gilles_o2_heizbetrieb
+    below: input_number.gilles_grenze_o2_min
+    for:
+      minutes: 10
+  - trigger: numeric_state
+    id: o2_hoch
+    entity_id: sensor.gilles_o2_heizbetrieb
+    above: input_number.gilles_grenze_o2_max
+    for:
+      minutes: 10
+  conditions:
+  - condition: state
+    entity_id: input_boolean.gilles_grenzwertmeldungen_aktiv
+    state: 'on'
+  - alias: Kein Uebergang aus unknown/unavailable (ausser O2-Heizbetrieb, der ausserhalb Phase 7 unknown ist)
+    condition: template
+    value_template: '{{ trigger.id in [''o2_tief'', ''o2_hoch''] or (trigger.from_state is not none and trigger.from_state.state
+      not in [''unknown'', ''unavailable'']) }}'
+  actions:
+  - variables:
+      regeln:
+        kessel_hoch:
+        - Kesseltemperatur zu hoch
+        - input_number.gilles_grenze_kessel_max
+        - °C
+        - ueber
+        kessel_tief:
+        - Kesseltemperatur zu niedrig
+        - input_number.gilles_grenze_kessel_min
+        - °C
+        - unter
+        abgas_hoch:
+        - Abgastemperatur zu hoch
+        - input_number.gilles_grenze_abgas_max
+        - °C
+        - ueber
+        ruecklauf_tief:
+        - Ruecklauftemperatur zu niedrig
+        - input_number.gilles_grenze_ruecklauf_min
+        - °C
+        - unter
+        o2_tief:
+        - O2 im Heizbetrieb zu niedrig
+        - input_number.gilles_grenze_o2_min
+        - '%'
+        - unter
+        o2_hoch:
+        - O2 im Heizbetrieb zu hoch
+        - input_number.gilles_grenze_o2_max
+        - '%'
+        - ueber
+  - variables:
+      regel: '{{ regeln[trigger.id] }}'
+  - variables:
+      text: '{{ regel[0] }}: {{ trigger.to_state.state }} {{ regel[2] }} ({{ regel[3] }} Grenzwert {{ states(regel[1])
+        }} {{ regel[2] }}).
+
+        Phase: {{ states(''sensor.gilles_brenn_phase'') }} | Kessel {{ states(''sensor.gilles_kesseltemperatur'')
+        }} °C | Abgas {{ states(''sensor.gilles_abgastemperatur'') }} °C | Ruecklauf {{ states(''sensor.gilles_rucklauftemperatur'')
+        }} °C | O2 {{ states(''sensor.gilles_o2_ist'') }} %
+
+        {{ now().strftime(''%d.%m.%Y %H:%M'') }}'
+  - action: script.gilles_meldung_senden
+    data:
+      titel: Gilles Heizung · {{ regel[0] }}
+      nachricht: '{{ text }}'
+      kennung: gilles_grenzwert_{{ trigger.id }}
+      push: true
+- alias: Gilles Stoerungs- und Aenderungsmeldungen
+  description: Meldet (1) Meldecodes in REG46, die nicht 0, 35, 43 oder 61 sind, (2) eine laenger als fuenf Minuten
+    offene Brennraumtuer (Code 35), (3) unbekannte Phasencodes, Moduswechsel und (4) geaenderte Einstellwerte. Uebergaenge
+    aus oder nach unknown/unavailable werden nicht gemeldet. Die Bedeutung unbekannter Codes ist nicht belegt; gemeldet
+    wird der Rohcode.
+  mode: queued
+  max: 10
+  triggers:
+  - trigger: state
+    id: meldecode
+    entity_id: sensor.gilles_status_bitmap
+    not_to:
+    - '0'
+    - '35'
+    - '43'
+    - '61'
+    - unknown
+    - unavailable
+    not_from:
+    - unknown
+    - unavailable
+  - trigger: state
+    id: tuer
+    entity_id: sensor.gilles_status_bitmap
+    to: '35'
+    for:
+      minutes: 5
+  - trigger: state
+    id: phase
+    entity_id: sensor.gilles_brenn_phase_code
+    not_to:
+    - '0'
+    - '1'
+    - '3'
+    - '5'
+    - '6'
+    - '7'
+    - '8'
+    - '9'
+    - '10'
+    - unknown
+    - unavailable
+    not_from:
+    - unknown
+    - unavailable
+  - trigger: state
+    id: modus
+    entity_id: sensor.gilles_boiler_status_code
+    not_from:
+    - unknown
+    - unavailable
+    not_to:
+    - unknown
+    - unavailable
+  - trigger: state
+    id: parameter
+    entity_id:
+    - sensor.gilles_forderschnecke_soll
+    - sensor.gilles_primar_max
+    - sensor.gilles_primar_min
+    - sensor.gilles_sekundar_max
+    - sensor.gilles_sekundar_min
+    - sensor.gilles_saugzug_max
+    - sensor.gilles_saugzug_min
+    - sensor.gilles_o2_max
+    - sensor.gilles_o2_min
+    - sensor.gilles_kessel_soll_tag
+    - sensor.gilles_aschenaustragung_dauer
+    - sensor.gilles_aschenaustragung_pause
+    - sensor.gilles_sekundar_start
+    - sensor.gilles_zundung_einschub
+    - sensor.gilles_temp_diff_start
+    - sensor.gilles_temp_diff_stop
+    - sensor.gilles_temp_diff_teillast
+    - sensor.gilles_kessel_soll_nacht
+    - sensor.gilles_abgas_soll_min
+    - sensor.gilles_abgas_soll_max
+    - sensor.gilles_abgas_soll_maxlimit
+    not_from:
+    - unknown
+    - unavailable
+    not_to:
+    - unknown
+    - unavailable
+  conditions:
+  - condition: state
+    entity_id: input_boolean.gilles_grenzwertmeldungen_aktiv
+    state: 'on'
+  actions:
+  - variables:
+      alt: '{{ trigger.from_state.state if trigger.from_state is not none else ''n/v'' }}'
+  - variables:
+      neu: '{{ trigger.to_state.state }}'
+  - variables:
+      name: '{{ trigger.to_state.attributes.friendly_name | default(trigger.entity_id) }}'
+  - variables:
+      titel: '{% if trigger.id == ''meldecode'' %}Meldecode {{ neu }}{% elif trigger.id == ''tuer'' %}Brennraumtuer
+        offen{% elif trigger.id == ''phase'' %}Unbekannte Brennphase {{ neu }}{% elif trigger.id == ''modus'' %}Betriebsmodus
+        geaendert{% else %}Einstellwert geaendert{% endif %}'
+  - variables:
+      text: '{% if trigger.id == ''meldecode'' %}Die Steuerung meldet den Code {{ neu }} (vorher {{ alt }}). Dieser
+        Code ist noch keiner Touch-Meldung zugeordnet – bitte am Touch nachsehen.{% elif trigger.id == ''tuer''
+        %}Meldecode 35 (Brennraumtuer offen) steht seit fuenf Minuten an.{% elif trigger.id == ''phase'' %}Brennphase-Code
+        {{ neu }} (vorher {{ alt }}) ist nicht bekannt.{% elif trigger.id == ''modus'' %}Betriebsmodus: {{ alt }}
+        → {{ neu }} ({{ states(''sensor.gilles_boiler_status'') }}).{% else %}{{ name }}: {{ alt }} → {{ neu }}
+        {{ trigger.to_state.attributes.unit_of_measurement | default('''') }}{% endif %}
+
+        Phase: {{ states(''sensor.gilles_brenn_phase'') }} | Kessel {{ states(''sensor.gilles_kesseltemperatur'')
+        }} °C | Abgas {{ states(''sensor.gilles_abgastemperatur'') }} °C
+
+        {{ now().strftime(''%d.%m.%Y %H:%M'') }}'
+  - action: script.gilles_meldung_senden
+    data:
+      titel: Gilles Heizung · {{ titel }}
+      nachricht: '{{ text }}'
+      kennung: gilles_stoerung_{{ trigger.id }}
+      push: true

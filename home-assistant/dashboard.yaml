@@ -342,9 +342,9 @@ views:
   - content: '## Register-Erkenntnisse und offene Fragen
 
 
-      **Phase 10 / Status 43:** Bedeutung offen. Aufgezeichnet sind die Abschaltpfade 7→9→10→0 und
-      7→9→8→9→0. Die Reihenfolge ist nicht fest; kurze Schritte können zwischen Abfragen fehlen. Status 43
-      bleibt auch im Standby bestehen; daraus folgt keine bestätigte Störungsmeldung.
+      **Phase 10 / Meldung 43:** REG46 ist die Meldungsnummer des Touch; 43 bedeutet „Kesseltemperatur erreicht“
+      und ist keine Störung. Phase 10 bleibt offen. Aufgezeichnet sind die Abschaltpfade 7→9→10→0 und
+      7→9→8→9→0; kurze Schritte können zwischen Abfragen fehlen.
 
 
       **REG56:** Weitere Heizverläufe stützen die O₂-Sollwert-Hypothese: REG56 / 10 folgt dem aus Abgastemperatur
@@ -449,3 +449,91 @@ views:
   icon: mdi:cog
   path: parameter
   title: Parameter
+- type: sections
+  title: Meldungen
+  path: meldungen
+  icon: mdi:bell-cog
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Meldungen
+      heading_style: title
+      icon: mdi:bell-alert
+    - type: tile
+      entity: input_boolean.gilles_grenzwertmeldungen_aktiv
+      name: Grenzwert- und Stoerungsmeldungen
+      grid_options:
+        columns: 12
+    - type: tile
+      entity: input_boolean.gilles_tagesbericht_aktiv
+      name: Tagesbericht 07:00
+      grid_options:
+        columns: 12
+    - type: tile
+      entity: input_boolean.gilles_tagesbericht_push
+      name: Tagesbericht auch als Push
+      grid_options:
+        columns: 12
+    - type: tile
+      entity: automation.gilles_tagesbericht
+      name: Letzter Tagesbericht
+      grid_options:
+        columns: 12
+      state_content: last_triggered
+    - type: markdown
+      content: 'Grenzwerte gelten erst nach einer Mindestdauer: Kessel hoch 2 min, Kessel tief 5 min, Abgas 1 min,
+        Ruecklauf und O2 10 min. O2 wird nur im Heizbetrieb bewertet.'
+  - type: grid
+    cards:
+    - type: heading
+      heading: Grenzwerte Temperatur
+      heading_style: title
+      icon: mdi:thermometer-alert
+    - type: tile
+      entity: sensor.gilles_kesseltemperatur
+      name: Kessel aktuell
+    - type: tile
+      entity: sensor.gilles_abgastemperatur
+      name: Abgas aktuell
+    - type: entities
+      show_header_toggle: false
+      entities:
+      - entity: input_number.gilles_grenze_kessel_max
+        name: Kessel maximal
+      - entity: input_number.gilles_grenze_kessel_min
+        name: Kessel minimal
+      - entity: input_number.gilles_grenze_abgas_max
+        name: Abgas maximal
+      - entity: input_number.gilles_grenze_ruecklauf_min
+        name: Ruecklauf minimal
+  - type: grid
+    cards:
+    - type: heading
+      heading: Grenzwerte O2 im Heizbetrieb
+      heading_style: title
+      icon: mdi:molecule
+    - type: tile
+      entity: sensor.gilles_o2_heizbetrieb
+      name: O2 Heizbetrieb
+    - type: tile
+      entity: sensor.gilles_rucklauftemperatur
+      name: Ruecklauf aktuell
+    - type: entities
+      show_header_toggle: false
+      entities:
+      - entity: input_number.gilles_grenze_o2_min
+        name: O2 minimal
+      - entity: input_number.gilles_grenze_o2_max
+        name: O2 maximal
+    - type: heading
+      heading: Steuerungsmeldung
+      heading_style: subtitle
+      icon: mdi:message-alert
+    - type: tile
+      entity: sensor.gilles_status_bitmap
+      name: Meldecode (REG46)
+    - type: tile
+      entity: sensor.gilles_anlagen_zustand
+      name: Anlagenzustand
