@@ -1,0 +1,54 @@
+# Single delivery point for Gilles notifications. Replace notify.YOUR_DEVICE with your own
+# notify entity, or add an e-mail action here. No boiler registers are written.
+gilles_meldung_senden:
+  alias: Gilles Meldung senden
+  description: Zentraler Versandweg fuer Tagesbericht, Grenzwert- und Stoerungsmeldungen. Erzeugt immer eine HA-Benachrichtigung
+    und einen Logbucheintrag; Push nur wenn push=true. Ein E-Mail-Versand wird hier an einer einzigen Stelle ergaenzt.
+  icon: mdi:email-fast
+  mode: queued
+  max: 10
+  fields:
+    titel:
+      name: Titel
+      required: true
+      selector:
+        text: {}
+    nachricht:
+      name: Nachricht
+      required: true
+      selector:
+        text:
+          multiline: true
+    kennung:
+      name: Kennung
+      description: notification_id; gleiche Kennung ersetzt die vorige Meldung
+      default: gilles_meldung
+      selector:
+        text: {}
+    push:
+      name: Push
+      default: false
+      selector:
+        boolean: {}
+  sequence:
+  - action: persistent_notification.create
+    data:
+      title: '{{ titel }}'
+      message: '{{ nachricht }}'
+      notification_id: '{{ kennung | default(''gilles_meldung'') }}'
+  - action: logbook.log
+    data:
+      name: Gilles Meldung
+      message: '{{ titel }}'
+      entity_id: sensor.gilles_anlagen_zustand
+  - if:
+    - condition: template
+      value_template: '{{ push | default(false) | bool }}'
+    then:
+    - action: notify.send_message
+      continue_on_error: true
+      target:
+        entity_id: notify.YOUR_DEVICE
+      data:
+        title: '{{ titel }}'
+        message: '{{ nachricht }}'

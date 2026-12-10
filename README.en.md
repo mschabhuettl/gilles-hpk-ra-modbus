@@ -4,7 +4,7 @@
 
 A community effort to document the Modbus TCP interface of the **Gilles Touch** controller used in Gilles biomass boilers (HPK-RA series), and to integrate them into Home Assistant.
 
-> **Register status:** 25 of 40 registers historically verified (✓✓), 9 strongly suspected (✓), 4 with unresolved semantics (?), 2 still observed only at zero. REG56 is a strong O₂ target candidate; the previously verified ash interpretation of REG78 has been withdrawn. REG58/60/62 scaling remains unresolved.
+> **Register status:** 25 of 40 registers historically verified (✓✓), 9 strongly suspected (✓), 4 with unresolved semantics (?), 2 still observed only at zero. REG56 is a strong O₂ target candidate; the previously verified ash interpretation of REG78 has been withdrawn. REG58/60/62 scaling has been corrected to whole percent since 0.11.0; REG68 (feed rate), REG72 (ignition) and REG78 (pump) have concrete but still unconfirmed candidates.
 
 ## Unofficial interface specification
 
@@ -48,9 +48,10 @@ With the HA integration you can monitor:
 - **Flue gas temperature** and **return temperature** (live)
 - **Residual oxygen (O₂)** and the mapped combustion parameters
 - **Burner cycle phase** as plain text: Vorlüften, Zündung, Anbrennen, Heizen regeln, Ausbrennen, Auskühlen
-- **Air/induced-draft values** (REG58/60/62 scales still need comparison with the Touch)
+- **Air/induced-draft values** (whole percent since 0.11.0)
+- **Notifications**: daily status report, adjustable limits and fault/change alerts as a replacement for the controller's e-mail service
 - **Indirect combustion chamber door indication** (REG46=35 historically observed with the door open; unknown codes do not establish a door position)
-- **REG78 signal and rising edges** (previously labelled ash discharge; physical function remains unresolved)
+- **REG78 signal and rising edges** (previously labelled ash discharge; pump is the current candidate)
 - **Operating mode**: Handbetrieb, Puffer/Boiler, Automatik (others not yet observed)
 
 ## Quick start

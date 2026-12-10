@@ -47,6 +47,7 @@ def main():
     derived = yaml.safe_load((HA / 'gilles_derived.yaml').read_text())
     dashboard = yaml.safe_load((HA / 'dashboard.yaml').read_text())
     automations = yaml.safe_load((HA / 'automations.yaml').read_text())
+    scripts = yaml.safe_load((HA / 'scripts.yaml').read_text())
     helpers = json.loads((HA / 'helpers.json').read_text())['helpers']
     mapping = json.loads((HA / 'entity_ids.json').read_text())
 
@@ -75,7 +76,7 @@ def main():
     ids = list(mapping['yaml_entities'].values()) + list(mapping['helpers'].values()) + list(mapping['automations'].values())
     require(len(ids) == len(set(ids)), 'Duplicate entity_id across definitions')
     known = set(ids)
-    for name, value in [('modbus', modbus), ('derived', derived), ('dashboard', dashboard), ('automations', automations), ('helpers', helpers)]:
+    for name, value in [('modbus', modbus), ('derived', derived), ('dashboard', dashboard), ('automations', automations), ('scripts', scripts), ('helpers', helpers)]:
         require(not refs(value) - known, f'{name}: undefined entities: {sorted(refs(value) - known)}')
 
     available = set(mapping['yaml_entities'].values())
@@ -84,9 +85,10 @@ def main():
         require(not dependencies - available, f"{helper['key']}: helper dependency created too late: {sorted(dependencies - available)}")
         available.add(helper['entity_id'])
 
-    for item in dictionaries(automations):
+    require(set(scripts) == set(mapping['scripts']), 'Script identity map is stale')
+    for item in list(dictionaries(automations)) + list(dictionaries(scripts)):
         action = item.get('action', item.get('service', ''))
-        require(not isinstance(action, str) or not action.startswith('modbus.write'), 'Automation writes boiler registers')
+        require(not isinstance(action, str) or not action.startswith('modbus.write'), 'Automation or script writes boiler registers')
 
     paths = [view['path'] for view in dashboard['views']]
     require(len(paths) == len(set(paths)), 'Duplicate dashboard view path')

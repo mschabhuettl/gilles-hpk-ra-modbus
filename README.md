@@ -4,7 +4,7 @@
 
 Community-Projekt zur Dokumentation der Modbus-TCP-Schnittstelle der **Gilles Touch** Steuerung in Gilles-Biomasse-Heizungen (HPK-RA-Serie) — inklusive Home-Assistant-Integration.
 
-> **Registerstatus:** 25 von 40 Registern historisch verifiziert (✓✓), 9 stark vermutet (✓), 4 mit unklarer Semantik (?), 2 bisher 0. REG56 ist ein starker O₂-Sollwert-Kandidat; die bisher sichere Asche-Zuordnung von REG78 wurde zurückgenommen. Die Skalierung von REG58/60/62 bleibt offen.
+> **Registerstatus:** 25 von 40 Registern historisch verifiziert (✓✓), 9 stark vermutet (✓), 4 mit unklarer Semantik (?), 2 bisher 0. REG56 ist ein starker O₂-Sollwert-Kandidat; die bisher sichere Asche-Zuordnung von REG78 wurde zurückgenommen. Die Skalierung von REG58/60/62 ist seit 0.11.0 auf ganze Prozent korrigiert; für REG68 (Einschubmenge), REG72 (Zündung) und REG78 (Pumpe) gibt es konkrete, noch unbestätigte Kandidaten.
 
 ## Inoffizielle Schnittstellenspezifikation
 
@@ -48,9 +48,10 @@ Mit der HA-Integration auf einen Blick sichtbar:
 - **Abgastemperatur** und **Rücklauftemperatur** (Live)
 - **Restsauerstoff (O₂)** und die zugeordneten Verbrennungsparameter
 - **Brennzyklus-Phase** als Klartext: Vorlüften, Zündung, Anbrennen, Heizen regeln, Ausbrennen, Auskühlen
-- **Luft-/Saugzug-Werte** (Skalierungen von REG58/60/62 noch am Touch abgleichen)
+- **Luft-/Saugzug-Werte** (ganze Prozent seit 0.11.0)
+- **Meldungen**: täglicher Statusbericht, einstellbare Grenzwerte und Störungs-/Änderungsmeldungen als Ersatz für den E-Mail-Dienst der Steuerung
 - **Indirekter Brennraumtür-Hinweis** (REG46=35 historisch bei offener Tür beobachtet; unbekannte Codes ergeben keine sichere Türposition)
-- **REG78-Signal und Einschaltflanken** (bisher als Ascheaustragung bezeichnet; Funktion wieder offen)
+- **REG78-Signal und Einschaltflanken** (bisher als Ascheaustragung bezeichnet; aktueller Kandidat: Pumpe)
 - **Betriebsmodus**: Handbetrieb, Puffer/Boiler, Automatik (weitere noch nicht beobachtet)
 
 ## Schnellstart

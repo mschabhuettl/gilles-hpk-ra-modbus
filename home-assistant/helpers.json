@@ -669,6 +669,123 @@
         "helper_type": "template",
         "name": "Gilles Temperaturanstieg fehlt"
       }
+    },
+    {
+      "key": "limit_kessel_max",
+      "entity_id": "input_number.gilles_grenze_kessel_max",
+      "parameters": {
+        "helper_type": "input_number",
+        "icon": "mdi:thermometer-alert",
+        "initial": 90,
+        "max_value": 110,
+        "min_value": 40,
+        "mode": "box",
+        "name": "Gilles Grenze Kessel Max",
+        "step": 1,
+        "unit_of_measurement": "°C"
+      }
+    },
+    {
+      "key": "limit_kessel_min",
+      "entity_id": "input_number.gilles_grenze_kessel_min",
+      "parameters": {
+        "helper_type": "input_number",
+        "icon": "mdi:thermometer-low",
+        "initial": 45,
+        "max_value": 90,
+        "min_value": 0,
+        "mode": "box",
+        "name": "Gilles Grenze Kessel Min",
+        "step": 1,
+        "unit_of_measurement": "°C"
+      }
+    },
+    {
+      "key": "limit_abgas_max",
+      "entity_id": "input_number.gilles_grenze_abgas_max",
+      "parameters": {
+        "helper_type": "input_number",
+        "icon": "mdi:thermometer-alert",
+        "initial": 250,
+        "max_value": 300,
+        "min_value": 100,
+        "mode": "box",
+        "name": "Gilles Grenze Abgas Max",
+        "step": 5,
+        "unit_of_measurement": "°C"
+      }
+    },
+    {
+      "key": "limit_ruecklauf_min",
+      "entity_id": "input_number.gilles_grenze_ruecklauf_min",
+      "parameters": {
+        "helper_type": "input_number",
+        "icon": "mdi:thermometer-low",
+        "initial": 30,
+        "max_value": 80,
+        "min_value": 0,
+        "mode": "box",
+        "name": "Gilles Grenze Ruecklauf Min",
+        "step": 1,
+        "unit_of_measurement": "°C"
+      }
+    },
+    {
+      "key": "limit_o2_min",
+      "entity_id": "input_number.gilles_grenze_o2_min",
+      "parameters": {
+        "helper_type": "input_number",
+        "icon": "mdi:molecule",
+        "initial": 3,
+        "max_value": 21,
+        "min_value": 0,
+        "mode": "box",
+        "name": "Gilles Grenze O2 Min",
+        "step": 0.5,
+        "unit_of_measurement": "%"
+      }
+    },
+    {
+      "key": "limit_o2_max",
+      "entity_id": "input_number.gilles_grenze_o2_max",
+      "parameters": {
+        "helper_type": "input_number",
+        "icon": "mdi:molecule",
+        "initial": 15,
+        "max_value": 21,
+        "min_value": 0,
+        "mode": "box",
+        "name": "Gilles Grenze O2 Max",
+        "step": 0.5,
+        "unit_of_measurement": "%"
+      }
+    },
+    {
+      "key": "notify_limits_enabled",
+      "entity_id": "input_boolean.gilles_grenzwertmeldungen_aktiv",
+      "parameters": {
+        "helper_type": "input_boolean",
+        "icon": "mdi:bell-alert",
+        "name": "Gilles Grenzwertmeldungen aktiv"
+      }
+    },
+    {
+      "key": "notify_daily_enabled",
+      "entity_id": "input_boolean.gilles_tagesbericht_aktiv",
+      "parameters": {
+        "helper_type": "input_boolean",
+        "icon": "mdi:email-newsletter",
+        "name": "Gilles Tagesbericht aktiv"
+      }
+    },
+    {
+      "key": "notify_daily_push",
+      "entity_id": "input_boolean.gilles_tagesbericht_push",
+      "parameters": {
+        "helper_type": "input_boolean",
+        "icon": "mdi:cellphone-message",
+        "name": "Gilles Tagesbericht Push"
+      }
     }
   ]
 }

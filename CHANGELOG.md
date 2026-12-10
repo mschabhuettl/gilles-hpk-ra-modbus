@@ -4,6 +4,16 @@
 
 Alle nennenswerten Erkenntnisse während des Reverse Engineerings der Gilles-Touch-Modbus-Map.
 
+## [0.11.0] — 2026-12-10 — Luftwerte in ganzen Prozent, neue Kandidaten und Meldungen
+
+**Korrektur:** REG58/60/62 (Primärluft, Sekundärluft, Saugzug Ist) liefern ganze Prozent. Die HA-Skalierung ×0,1 war um den Faktor 10 zu klein und ist auf ×1 umgestellt. Beleg: Die Rohwerte treffen im Regelbetrieb exakt die eingestellten Maxima, im Nachlüften exakt die Minima und stehen beim Türcode auf 100. Entity-IDs bleiben gleich; die Langzeitstatistik enthält an der Umstellung einen Sprung.
+
+**Neue Kandidaten aus passiver Auswertung:** REG68 als „aktuelle Einschubmenge“ in Zehntelprozent (Sättigung bei 1000), REG72 als „Zündung aktiv“, REG78 als Kesselkreis-/Bypasspumpe. REG46 verhält sich wie der Meldungscode der Statuszeile (0 im Zyklus, 61 zwischen den Zyklen, 35 bei offener Tür). Die Dauern von Vorlüften, Zündung, Anbrennen und Nachlüften entsprechen den Parametern; Code 9 ist Nachlüften, Code 5 das Warten auf die Flammenerkennung. REG76 ist mit dem bisherigen Intervall unterabgetastet und wird jetzt alle fünf Sekunden gelesen. Die Kandidaten bleiben bis zum Touch-Abgleich unbestätigt; keine Vertrauensstufe wurde angehoben.
+
+**Meldungen in Home Assistant:** Ersatz für den eingebauten E-Mail-Dienst der Steuerung, der je nach Mailanbieter nicht mehr zustellt. Neu sind ein täglicher Statusbericht, sechs einstellbare Grenzwerte mit Haltezeit, Störungs- und Änderungsmeldungen (unbekannte Codes, Tür, Betriebsmodus, Parameteränderungen), ein zentrales Zustellskript und die Dashboard-Ansicht „Meldungen“. Ausschließlich lesend; keine Kesselregister werden geschrieben.
+
+`scripts/validate_config.py` prüft zusätzlich `scripts.yaml`. Registermap, Befunde und Anleitung auf Deutsch und Englisch aktualisiert. Die Spezifikation 0.1.0 bleibt unverändert auf dem Befundstand 0.9.1 und nennt für REG58/60/62 noch die alte Skalierungsfrage. Private Betriebsdaten bleiben unveröffentlicht.
+
 ## [0.10.0] — 2026-11-27 — Inoffizielle Schnittstellenspezifikation
 
 [Spezifikation 0.1.0](docs/spec/README.md) als deutsche und englische PDF-Ausgabe sowie LaTeX-Quellarchiv ergänzt. Die Dokumentversion ist unabhängig von der Projektversion. Das lesende Profil beschreibt Adressierung, MBAP, int32-Dekodierung, alle 40 bekannten logischen Werte und die Grenzen der Zustands- und Skaleninterpretation.

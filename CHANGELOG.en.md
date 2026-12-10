@@ -4,6 +4,16 @@
 
 All notable findings during the reverse engineering of the Gilles Touch Modbus map.
 
+## [0.11.0] — 2026-12-10 — Air values in whole percent, new candidates and notifications
+
+**Correction:** REG58/60/62 (primary air, secondary air, induced draft actual) carry whole percent. The HA scale ×0.1 was too small by a factor of 10 and is now ×1. Evidence: the raw values hit the configured maxima exactly during regulation, the minima exactly during post-purge and read 100 during the door code. Entity IDs are unchanged; long-term statistics contain a step at the changeover.
+
+**New candidates from passive evaluation:** REG68 as "aktuelle Einschubmenge" (current feed rate) in tenths of a percent (saturating at 1000), REG72 as "ignition active", REG78 as boiler-circuit/bypass pump. REG46 behaves like the status-line message code (0 during the cycle, 61 between cycles, 35 with the door open). The durations of pre-purge, ignition, burn-in and post-purge match the parameters; code 9 is post-purge, code 5 the wait for flame detection. REG76 was undersampled at the previous interval and is now read every five seconds. The candidates remain unconfirmed until compared with the Touch; no confidence level was raised.
+
+**Notifications in Home Assistant:** a replacement for the controller's built-in e-mail service, which may stop delivering depending on the mail provider. New: a daily status report, six adjustable limits with hold times, fault and change notifications (unknown codes, door, operating mode, parameter changes), a single delivery script and the "Meldungen" dashboard view. Strictly read-only; no boiler registers are written.
+
+`scripts/validate_config.py` additionally checks `scripts.yaml`. Register map, findings and guide updated in German and English. Specification 0.1.0 remains unchanged at the 0.9.1 evidence baseline and still lists the old scaling question for REG58/60/62. Private operating data remain unpublished.
+
 ## [0.10.0] — 2026-11-27 — Unofficial interface specification
 
 Added [specification 0.1.0](docs/spec/README.en.md) as German and English PDFs with a LaTeX source archive. The document version is independent of the project version. The read-only profile covers addressing, MBAP, int32 decoding, all 40 known logical values and the limits of state and scale interpretations.

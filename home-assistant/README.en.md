@@ -11,9 +11,10 @@ These files cover the Gilles packages and operating diagnostics updated on **Hom
 | `modbus.yaml` | HA package: 40 raw sensors and seven state templates with availability checks |
 | `gilles_derived.yaml` | HA package: timestamps of the last directly observed start and REG78 rising edge |
 | `helpers.json` | Native helpers and one SQL sensor for the HA UI or Home Assistant MCP |
-| `automations.yaml` | Four native counter/diagnostic automations to create or update individually |
+| `automations.yaml` | Seven native automations: four counting/diagnostic automations plus daily report, limit and fault/change notifications; create or update individually in the automation manager |
+| `scripts.yaml` | Script `gilles_meldung_senden`: single delivery point for all notifications |
 | `entity_ids.json` | Entity IDs used by the examples and their YAML `unique_id` mapping |
-| `dashboard.yaml` | Overview, burner, operating statistics, investigation and parameter views |
+| `dashboard.yaml` | Dashboard with overview, burner, operating statistics, detective work, parameters and notifications |
 
 The helper JSON is **not an HA YAML package** or a `.storage` export. Installing the packages alone does not create every dashboard sensor.
 
@@ -80,6 +81,21 @@ The quality tile is labeled “40 Messwerte numerisch vorhanden” (40 numeric r
 The warning sensors and dashboard do not send notifications themselves. An existing central notification automation must be enabled separately and its delivery route checked. This package does not enable unrelated notification automations.
 
 The follow-up of natural burner cycles confirms the running diagnostic minimum and recorded start counting. Operation without a temperature warning does not by itself test actual execution of the activation delay or hysteresis. See the [validation report](../docs/HA_VALIDATION.en.md) for observed cases and remaining limits.
+
+## Notifications: daily report, limits and faults (0.11.0)
+
+A replacement for the controller's built-in e-mail service, which may stop delivering depending on the mail provider. Everything is strictly read-only.
+
+- **Daily report** (`automation.gilles_tagesbericht`): a morning summary of all temperatures, targets and actual values, air values, phase, mode, message code, starts and daily extremes. Switch off with `input_boolean.gilles_tagesbericht_aktiv`; `input_boolean.gilles_tagesbericht_push` decides whether the report is also pushed.
+- **Limit notifications** (`automation.gilles_grenzwertmeldungen`): boiler too hot/too cold, flue gas too hot, return too cold, O₂ during heating too low/too high. The limits are the six `input_number.gilles_grenze_…` helpers, adjusted in the "Meldungen" dashboard view. Each limit must be violated for a hold time; O₂ is evaluated only during regulation. Switch off with `input_boolean.gilles_grenzwertmeldungen_aktiv`.
+- **Fault and change notifications** (`automation.gilles_stoerungs_und_aenderungsmeldungen`): unknown message code in REG46, door code present for an extended time, unknown phase code, operating-mode change and any change of a parameter register.
+- **Delivery** (`script.gilles_meldung_senden`): always creates a persistent HA notification and a logbook entry, optionally a push to a notify entity. Replace `notify.YOUR_DEVICE` with your own entity. E-mail delivery (for example SMTP notify) is added in this one place only; the automations stay unchanged.
+
+The default limits are starting values, not manufacturer limits. They replace neither safety temperature limiters nor the controller's own fault display. No limit notification is sent while Modbus data are missing; the data-quality indicator remains authoritative for that.
+
+Migration: create the nine new helpers from `helpers.json` first, then the script, then the three automations, finally the dashboard view. Existing entities are not modified.
+
+**Air value scaling corrected:** `scale: 1` and `precision: 0` for REG58/60/62 (previously 0.1/1). After reloading, primary air and induced draft show whole percent. Entity IDs and `unique_id` are unchanged; long-term statistics contain a factor-10 step at the changeover. REG76 is now read every five seconds because its pulses are shorter than the old interval. Entities with `asche…` in their names still represent REG78, for which a pump is now the candidate; they will be renamed only after a Touch comparison.
 
 ## Statistics limits and unresolved registers
 
