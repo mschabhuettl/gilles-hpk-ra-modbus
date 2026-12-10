@@ -4,6 +4,10 @@
 
 All notable findings during the reverse engineering of the Gilles Touch Modbus map.
 
+## [0.12.1] — 2026-12-10 — Specification 0.2.0 as a pure interface description
+
+[Specification 0.2.0](docs/spec/README.en.md) replaces edition 0.1.0. All references to Home Assistant are removed; notes on polling rhythm and O₂ evaluation are phrased as neutral client rules. Content at evidence baseline 0.12.0: REG58/60/62 in whole percent, REG46 verified as message number and REG78 as return pump, candidates for REG68, REG70, REG72 and REG76 refined. Grades are now 27 V, 9 H, 4 U. No new measurements; private operating data remain unpublished.
+
 ## [0.12.0] — 2026-12-10 — Touch comparison: message number and return pump confirmed
 
 **Confirmed on the Touch (strictly read-only, operated by the owner):** REG46 is the number of the active boiler message – 0 none, 35 "Brennraumtür ist offen", 43 "Kesseltemperatur erreicht", 61 "Puffertemperatur erreicht"; the numbers match the message list. REG78 is the return pump; the standby pulses match the configured overrun of the residual-heat function. Both raised to ✓✓. The parameter registers and the standby values of the actual/target page match Modbus.

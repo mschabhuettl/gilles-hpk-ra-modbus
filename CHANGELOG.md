@@ -4,6 +4,10 @@
 
 Alle nennenswerten Erkenntnisse während des Reverse Engineerings der Gilles-Touch-Modbus-Map.
 
+## [0.12.1] — 2026-12-10 — Spezifikation 0.2.0 als reine Schnittstellenbeschreibung
+
+[Spezifikation 0.2.0](docs/spec/README.md) ersetzt Ausgabe 0.1.0. Alle Bezüge auf Home Assistant sind entfernt; Hinweise zu Abfragerhythmus und O₂-Auswertung sind als neutrale Clientregeln formuliert. Inhaltlich auf Befundstand 0.12.0: REG58/60/62 in ganzen Prozent, REG46 als Meldungsnummer und REG78 als Rücklaufpumpe verifiziert, Kandidaten für REG68, REG70, REG72 und REG76 präzisiert. Vertrauensgrade jetzt 27 V, 9 H, 4 U. Keine neuen Messungen; private Betriebsdaten bleiben unveröffentlicht.
+
 ## [0.12.0] — 2026-12-10 — Touch-Abgleich: Meldungsnummer und Rücklaufpumpe bestätigt
 
 **Bestätigt am Touch (rein lesend, vom Betreiber bedient):** REG46 ist die Nummer der anstehenden Kesselmeldung – 0 keine, 35 „Brennraumtür ist offen“, 43 „Kesseltemperatur erreicht“, 61 „Puffertemperatur erreicht“; die Nummern stimmen mit der Meldungsliste überein. REG78 ist die Rücklaufpumpe; die Standbyimpulse entsprechen dem parametrierten Nachlauf der Restwärmenutzung. Beide auf ✓✓ angehoben. Die Parameterregister und die Standbywerte der Ist/Soll-Seite stimmen mit Modbus überein.

@@ -11,7 +11,7 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 LANGUAGES = ("de", "en")
 GRADES = {"verified": "V", "strong_hypothesis": "H", "unknown": "U"}
 REQUEST = "00 01 00 00 00 06 01 03 00 30 00 02"
@@ -26,7 +26,7 @@ def validate(rows):
     if [r["address"] for r in rows] != list(range(0, 80, 2)):
         raise ValueError("Expected exactly the 40 ordered pair addresses 0..78")
     if Counter(r["confidence"] for r in rows) != {
-        "verified": 25, "strong_hypothesis": 9, "unknown": 6
+        "verified": 27, "strong_hypothesis": 9, "unknown": 4
     }:
         raise ValueError("Evidence-grade counts differ from this edition")
     for row in rows:
@@ -67,7 +67,7 @@ def validate(rows):
         for vector in (REQUEST, RESPONSE, BLOCK_REQUEST, BLOCK_HEADER, EXCEPTION):
             if vector not in source:
                 raise ValueError(f"{lang}: source and tested telegrams differ")
-    print("Validated: 40 register pairs, 25/9/6 grades, 6 int32 and 5 telegram vectors")
+    print("Validated: 40 register pairs, 27/9/4 grades, 6 int32 and 5 telegram vectors")
 
 
 def tex(text):
@@ -83,8 +83,6 @@ def scale_label(row, lang):
     scale = row["scale"]
     if scale == "unknown":
         scale = "offen" if lang == "de" else "unknown"
-    elif scale.startswith("HA "):
-        scale = "HA × 0.1; " + ("offen" if lang == "de" else "unresolved")
     elif "raw 0/1 observed" in scale:
         scale = "× 1; " + ("0/1 beobachtet" if lang == "de" else "0/1 observed")
     elif "hypothesis" in scale:
@@ -156,7 +154,7 @@ def package():
     archive = ROOT / f"gilles-modbus-spec-v{VERSION}-sources.zip"
     with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
         for source in sources:
-            info = zipfile.ZipInfo(source.name, date_time=(2026, 11, 27, 0, 0, 0))
+            info = zipfile.ZipInfo(source.name, date_time=(2026, 12, 10, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
             bundle.writestr(info, source.read_bytes())

@@ -1,7 +1,7 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage[provide=*,ngerman]{babel}
-\newcommand{\SpecVersion}{0.1.0}
-\newcommand{\SpecDate}{27. November 2026}
+\newcommand{\SpecVersion}{0.2.0}
+\newcommand{\SpecDate}{10. Dezember 2026}
 \newcommand{\SpecShortStatus}{INOFFIZIELL / NUR LESEN}
 \newcommand{\SpecVersionLabel}{Dokumentversion}
 \newcommand{\SpecDateLabel}{Veröffentlicht}
@@ -9,7 +9,7 @@
 \newcommand{\SpecFirmwareLabel}{Referenz-Firmware}
 \newcommand{\SpecStatusLabel}{Status dieses Dokuments}
 \usepackage{gilles-spec}
-\hypersetup{pdftitle={Gilles HPK-RA Modbus TCP - Inoffizielle Spezifikation 0.1.0}}
+\hypersetup{pdftitle={Gilles HPK-RA Modbus TCP - Inoffizielle Spezifikation 0.2.0}}
 \begin{document}
 \SpecCover{Inoffizielle Schnittstellenspezifikation}{%
 Lesendes Implementierungsprofil mit allen 40 bekannten logischen Werten, Datenformat, Zustandszuordnungen und synthetischen Testvektoren. Beobachtungen und unbestätigte Deutungen sind getrennt ausgewiesen.}{%
@@ -21,19 +21,19 @@ Eigenständige Community-Dokumentation aus Reverse Engineering. Kein Herstellerd
 
 \clearpage
 \section{Geltungsbereich und Belegstatus}
-Dieses Dokument fasst den Projektstand 0.9.1 zu einem implementierbaren Leseprofil zusammen. Die Befundbasis ist der fest referenzierte Repository-Commit \code{03696e9}; die Dokumentversion wird unabhängig von der Integrationsversion geführt. Für diese Ausgabe wurde kein neuer Brennzyklus ausgelöst und keine zusätzliche Registerbedeutung bestätigt.
+Dieses Dokument fasst den Projektstand 0.12.0 zu einem implementierbaren Leseprofil zusammen. Die Befundbasis ist der fest referenzierte Repository-Commit \code{f567672}; die Dokumentversion wird unabhängig von der Projektversion geführt. Die Spezifikation beschreibt ausschließlich die Schnittstelle der Steuerung. Sie setzt keine bestimmte Clientsoftware voraus und enthält keine Konfiguration eines Automatisierungssystems.
 
-Die Referenz ist eine Gilles-HPK-RA-Steuerung mit Gilles Touch und LASAL II 5.36.4. Die Zuordnung beruht auf Parameterexporten, historischen Touch-Vergleichen und passiven Betriebsbeobachtungen. Private Rohverläufe sind nicht Bestandteil dieser Veröffentlichung. Die Zusammenfassung erlaubt daher keine unabhängige Nachrechnung sämtlicher Beobachtungen.
+Die Referenz ist eine Gilles-HPK-RA-Steuerung mit Gilles Touch und LASAL II 5.36.4. Die Zuordnung beruht auf Parameterexporten, Vergleichen mit der Touch-Anzeige und passiven Betriebsbeobachtungen. Für Ausgabe 0.2.0 kamen ein rein lesender Abgleich der Touch-Seiten im Standby und die Auswertung aufgezeichneter Brennzyklen hinzu; es wurde kein Brennzyklus ausgelöst und kein Wert geschrieben. Private Rohverläufe sind nicht Bestandteil dieser Veröffentlichung. Die Zusammenfassung erlaubt daher keine unabhängige Nachrechnung sämtlicher Beobachtungen.
 
 \par\noindent\begin{tabularx}{\linewidth}{@{}L{12mm}L{36mm}X@{}}
 \toprule
 \textbf{Grad} & \textbf{Bedeutung} & \textbf{Grenze}\\\midrule
-\grade{V} & Historisch verifiziert & Funktionszuordnung empirisch gestützt; keine Garantie für jeden Betriebszustand oder jede Skalierung.\\
+\grade{V} & Verifiziert & Funktionszuordnung durch Vergleich mit der Touch-Anzeige oder dem Parameterexport gestützt; keine Garantie für jeden Betriebszustand.\\
 \grade{H} & Starke Hypothese & Plausible Zuordnung, noch kein abschließender synchroner Vergleich.\\
 \grade{U} & Unbekannt & Rohwert lesbar, Funktion nicht sicher zugeordnet.\\\bottomrule
 \end{tabularx}\par
 
-Die Registerliste enthält 25 Werte mit Grad V, neun mit H und sechs mit U. Bei \reg{58}, \reg{60} und \reg{62} bleibt die Skala trotz historischer Funktionszuordnung offen. Für Phasen und einzelne Statuscodes gelten zusätzlich die Einschränkungen in Abschnitt~\ref{sec:states}.
+Die Registerliste enthält 27 Werte mit Grad V, neun mit H und vier mit U. Für Phasen und einzelne Meldungsnummern gelten zusätzlich die Einschränkungen in Abschnitt~\ref{sec:states}.
 
 \section{Transport und Leseprofil}
 \label{sec:transport}
@@ -79,7 +79,7 @@ Der Zweierkomplement-Decoder ist Teil des verwendeten int32-Profils. Er legt kei
 
 Die Registertabelle gibt die Umrechnung $x=r\cdot s$ an. \code{x 0.1} bedeutet $s=0{,}1$; \code{x 1} bedeutet keine Dezimalskalierung. Für Enum-Werte und unbekannte Signale bleibt der Integer erhalten. Eine Prozent-Einheit beweist weder eine Drehzahlmessung noch einen aus dem Register ableitbaren Energie- oder Brennstoffverbrauch.
 
-\SpecBox{Unaufgelöste Skalen}{Die bestehende HA-Anzeige verwendet bei \reg{58}/\reg{60}/\reg{62} den Faktor 0,1. Dieser Kompatibilitätsstand ist keine bestätigte physische Skala. Bei Primärluft und Saugzug besteht eine Faktor-10-Frage; ein Sekundärluftwert null unterscheidet keine Skalen. Rohwerte separat aufbewahren.}
+\SpecBox{Luftwerte in ganzen Prozent}{\reg{58}, \reg{60} und \reg{62} übertragen ganze Prozent ($s=1$), anders als die zugehörigen Parameter \reg{2} bis \reg{12} mit $s=0{,}1$. Beleg: Die Rohwerte von Primärluft und Saugzug erreichen im Regelbetrieb genau die parametrierten Maxima und im Nachlüften genau die Minima. Ausgabe 0.1.0 führte diese Skala noch als offen. Für die Sekundärluft fehlt ein Nichtnull-Abgleich; die Skala ist dort aus der Gleichartigkeit übernommen.}
 
 \section{Registerverzeichnis}
 \label{sec:registers}
@@ -97,14 +97,14 @@ Alle Zeilen verwenden zwei 16-Bit-Wörter und den int32-Decoder aus Abschnitt~\r
 \begin{longtable}{@{}L{12mm}L{49mm}L{103mm}@{}}
 \toprule\textbf{Code}&\textbf{Projektbezeichnung}&\textbf{Interpretation und Grenze}\\\midrule\endhead
 0 & Standby & Kein aktiver aufgezeichneter Brennzyklus; kein allgemeiner Zustand aller Aktoren.\\
-1 & Vorlüften & Historisch mit der Touch-Phase abgeglichen.\\
-3 & Zündung & Historisch abgeglichene Zündphase.\\
-5 & Späte Zündung / Übergang & Beobachteter Zwischenzustand; vorläufige Bezeichnung.\\
+1 & Vorlüften & Mit der Touch-Phase abgeglichen. Dauer entspricht der parametrierten Vorlüftzeit.\\
+3 & Zündung & Abgeglichene Zündphase mit fester Anfangsdauer; \reg{72} ist währenddessen aktiv.\\
+5 & Warten auf Flammenerkennung & Übergang zwischen Zündung und Anbrennen; fehlt in Starts mit sofortiger Erkennung. Bezeichnung aus dem Zeitverhalten abgeleitet.\\
 6 & Anbrennphase & Historisch abgeglichene Startphase nach der Zündung.\\
 7 & Heizen regeln & Regelbetrieb, auch mit Modulation; kein Beleg für Volllast.\\
 8 & Ausbrennen & Historische Zuordnung zum Abschaltablauf.\\
-9 & Nachlauf / Auskühlung & Historische Zuordnung; kein Nachweis eines bestimmten laufenden Aktors.\\
-10 & Unbekannter Zykluszustand & Im Abschaltpfad beobachtet; physische Funktion offen.\\\bottomrule
+9 & Nachlüften & Dauer entspricht der parametrierten Nachlüftzeit; kein Nachweis eines bestimmten laufenden Aktors.\\
+10 & Unbekannter Zykluszustand & Selten; im Abschaltpfad nach Meldung 43 beobachtet. Physische Funktion offen.\\\bottomrule
 \end{longtable}
 Codes 2 und 4 wurden bisher nicht beobachtet. Ihre Bedeutung darf nicht aus der Lücke abgeleitet werden. Beobachtet wurden unter anderem die Abschaltpfade $7\to9\to10\to0$ und $7\to9\to8\to9\to0$. Die Liste ist kein festes Zustandsdiagramm. Kurze Schritte können zwischen Abfragen fehlen; eine nicht aufgezeichnete Phase ist nicht automatisch physisch ausgeblieben.
 
@@ -117,22 +117,22 @@ Codes 2 und 4 wurden bisher nicht beobachtet. Ihre Bedeutung darf nicht aus der 
 \end{tabularx}\par
 Für Steuerung Aus, Zeitbetrieb, Puffer/Boiler Gluterhaltung und Notbetrieb sind keine Codes sicher zugeordnet. Ein Modus legt weder Brennphase noch aktuellen Kessel-Sollwert fest. \reg{64} kann bei weiter ausgewähltem Puffer/Boiler-Modus null sein.
 
-\subsection{REG46: Meldung oder Status, Struktur ungeklärt}
-Der historische Name \code{StatusBitmap} belegt kein Bitfeld. Ein Client zerlegt den Wert nicht in vermeintliche Fehlerbits.
+\subsection{REG46: Nummer der anstehenden Meldung}
+\reg{46} überträgt die Nummer der aktuell anstehenden Kesselmeldung, wie sie auch die Meldungsliste des Touch führt. Der Wert ist kein Bitfeld; ein Client zerlegt ihn nicht in vermeintliche Fehlerbits.
 \par\noindent\begin{tabularx}{\linewidth}{@{}L{15mm}X@{}}
-\toprule\textbf{Code}&\textbf{Zulässige Beschriftung und Grenze}\\\midrule
-0 & Rohcode 0; historisch als Normalzustand bezeichnet, kein vollständiger Fehlerfreiheitsnachweis.\\
-35 & Historisch bei geöffneter Brennraumtür beobachtet; indirekte Zuordnung, kein universeller Türkontakt.\\
-43 & Rohcode 43, Bedeutung offen. Im Abschaltverlauf und Standby beobachtet.\\
-61 & Vermutlich Meldung „Puffertemperatur erreicht“; synchroner Abgleich über einen Meldungswechsel offen.\\\bottomrule
+\toprule\textbf{Nr.}&\textbf{Meldung am Touch und Grenze}\\\midrule
+0 & Keine Meldung anstehend. Kein vollständiger Fehlerfreiheitsnachweis für Module außerhalb des Kessels.\\
+35 & „Brennraumtür ist offen“. Mit der Meldungsliste abgeglichen; ersetzt keinen eigenen Türkontakt.\\
+43 & „Kesseltemperatur erreicht“. Regulärer Abschaltgrund, keine Störung.\\
+61 & „Puffertemperatur erreicht“. Regulärer Zustand zwischen den Brennzyklen; unabhängig an einer zweiten Anlage bestätigt.\\\bottomrule
 \end{tabularx}\par
-Weder 43 noch 61 darf pauschal als Störung, Übertemperatur oder Beleg eines Betriebsmodus ausgewertet werden. Unbekannte Codes bleiben als Integer sichtbar; eine daraus abgeleitete Türposition ist dann unbekannt.
+Weder 43 noch 61 ist eine Störung. Meldungen der Heizkreis- und Puffermodule tragen am Touch vierstellige Nummern und wurden in \reg{46} bisher nicht beobachtet. Weitere Nummern sind möglich; unbekannte Werte bleiben als Integer sichtbar, und eine daraus abgeleitete Türposition ist dann unbekannt.
 
 \section{Interpretationsgrenzen wichtiger Werte}
 \subsection{O\texorpdfstring{\textsubscript{2}}{2}-Istwert und Phasenbezug}
-\reg{54} ist eine Restsauerstoff-Rohanzeige. Niedrige konstante Werte im Standby dürfen nicht als Verbrennungsminimum verwendet werden. Niedrige neue Werte treten jedoch auch während Phase 7 auf. Die Höhe allein identifiziert somit keine inaktive Sonde. Eine zusätzliche Untergrenze zum Verbergen solcher Heizwerte ist durch die Befunde nicht begründet.
+\reg{54} ist eine Restsauerstoff-Rohanzeige. Im Standby ist die Heizung der Lambdasonde laut Touch-Eingangsseite ausgeschaltet; der dann konstante niedrige Wert ist ein Ruhewert und keine Messung. Niedrige neue Werte treten jedoch auch während Phase 7 auf. Die Höhe allein identifiziert somit keine inaktive Sonde. Eine zusätzliche Untergrenze zum Verbergen solcher Heizwerte ist durch die Befunde nicht begründet.
 
-Das HA-Beispiel lässt für eine getrennte Heizquelle nur Phase 7, numerische HA-Quellwerte nach Skalierung im Bereich 0 bis 21 Prozent und eine O\textsubscript{2}-Zustandsaktualisierung seit dem Phaseneintritt zu. Diese Auswahl ist eine Auswertungsregel des Clients und keine im Protokoll übertragene Gültigkeitskennzeichnung. \code{last\_updated} und ein numerischer Zustand belegen keinen unabhängigen frischen Geräteabruf.
+Das Protokoll überträgt keine Gültigkeitskennzeichnung für diesen Wert. Ein Client, der Verbrennungskennzahlen bildet, wertet \reg{54} daher nur im Regelbetrieb (Phase 7) aus und verwirft Werte außerhalb von 0 bis 21 Prozent. Das ist eine Auswertungsregel des Clients, keine Eigenschaft der Schnittstelle.
 
 \subsection{REG56: interpolierter O\texorpdfstring{\textsubscript{2}}{2}-Sollwert als Hypothese}
 Die Nichtnull-Werte während des Regelbetriebs passen eng zu folgendem Prüfmodell:
@@ -148,15 +148,15 @@ Dabei stehen die Registerausdrücke für die dekodierten Rohinteger. Voraussetzu
 
 Laut Gilles-Touch-Handbuch beziehen sich O\textsubscript{2}-Minimum und -Maximum auf die Sollwerte bei minimaler bzw. maximaler \emph{Kesselleistung}. Die Namen garantieren keine numerische Reihenfolge der O\textsubscript{2}-Werte. Diese Herstellerbeschreibung bestätigt nicht die rückentwickelte Adresse \reg{56}. Ein zeitgleicher Nichtnull-Abgleich mit „Restsauerstoff - Soll“ am Touch fehlt weiterhin.
 
-\subsection{REG68 und die binären Kandidaten}
-\reg{68} steigt und fällt und ist kein monotoner Verbrauchs- oder Laufzeitzähler. „Aktuelle Einschubmenge“ auf der Touch-Ist/Soll-Seite ist ein konkreter Vergleichskandidat; Einheit und Skala bleiben offen.
+\subsection{REG68 und die binären Signale}
+\reg{68} steigt und fällt und ist kein monotoner Verbrauchs- oder Laufzeitzähler. Der Rohwert bewegt sich in Zehnerschritten zwischen 0 und genau 1000 und passt damit zur Touch-Anzeige „aktuelle Einschubmenge“ in Zehntelprozent. Im Standby stimmen beide mit null überein; ein Nichtnull-Abgleich fehlt.
 
-\reg{72}, \reg{76} und \reg{78} wurden als 0/1-Signale beobachtet, sind aber auf dem Draht weiterhin int32. \reg{72} zeigt Startbezug. \reg{76} wird auch im Standby aktiv. Bei \reg{78} ist die frühere Aschemotor-Zuordnung zurückgenommen; Pumpe oder Freigabe bleiben Hypothesen. Ein High-Intervall oder eine gezählte Flanke ist keine bestätigte Motorlaufzeit bzw. kein Aschezyklus. Andere numerische Werte sind nicht automatisch null.
+\reg{72}, \reg{76} und \reg{78} wurden als 0/1-Signale beobachtet, sind aber auf dem Draht weiterhin int32. \reg{78} ist die Rücklaufpumpe: Die Aktoranzeige des Touch war bei 1 aktiv und bei 0 inaktiv; kurze Impulse im Standby entsprechen dem parametrierten Pumpennachlauf. \reg{72} ist in jedem aufgezeichneten Start genau einmal aktiv, vom Beginn der Zündung bis kurz nach der Flammenerkennung, und damit ein starker Kandidat für den Zündausgang. \reg{76} pulst kurz nach jeweils rund einer Stunde aufsummierter Brennerlaufzeit und zusätzlich einmal täglich zu fester Uhrzeit; Kandidat ist die Ascheaustragung, ein Abgleich fehlt. Ein High-Intervall ist keine bestätigte Motorlaufzeit. Andere numerische Werte sind nicht automatisch null.
 
 \section{Verbindungen, Fehler und Datenqualität}
 Nach Modbus-Exceptions wurde ein Verbindungsende beobachtet. Einzelwort-Leseversuche lieferten historisch eine „Illegal Data Value“-Exception. Höhere als die bekannten Adressen ergaben in früheren Versuchen keine nutzbare Antwort. Diese Beobachtungen sind keine vollständige Fehlercode-Matrix und keine Aufforderung zu wiederholten Grenztests.
 
-Auf der Referenzsteuerung wurde außerdem ein TCP-Leerlaufende nach ungefähr drei Sekunden gemessen. Das HA-Beispiel liest deshalb gezielt \reg{42} alle zwei Sekunden und hält zwischen Anfragen 200 ms Abstand. Andere Intervalle bleiben unverändert. Dies ist eine installationsbezogene Gegenmaßnahme, kein allgemeines Timing-Versprechen des Geräts. Der Logger verwendet stattdessen eine neue Verbindung pro Abfragezyklus.
+Auf der Referenzsteuerung wurde außerdem ein TCP-Leerlaufende nach ungefähr drei Sekunden gemessen. Ein Client mit dauerhafter Verbindung muss deshalb häufiger anfragen, etwa mit einer Abfrage von \reg{42} alle zwei Sekunden, und zwischen Anfragen einen kurzen Abstand von einigen hundert Millisekunden einhalten. Alternativ öffnet er für jeden Abfragezyklus eine neue Verbindung. Beides sind Beobachtungen an der Referenzanlage, kein allgemeines Timing-Versprechen des Geräts.
 
 Ein kompatibler Leser behandelt eine FC03-Exception als Fehlerantwort mit Funktionscode \code{0x83} und Exception Code. Bei Timeout, EOF, fehlerhafter Länge oder unpassender Transaktion wird kein neuer Messwert übernommen. Wiederverbindungen und Wiederholungen sind begrenzt auszuführen; der konkrete Backoff ist eine Cliententscheidung. Ein Nullwert als Ersatz für einen Kommunikationsfehler ist unzulässig, weil null auch ein echter Betriebswert sein kann.
 
@@ -201,22 +201,23 @@ R02 & Wortadressen nullbasiert übertragen, High/Low-Word erhalten und int32 ein
 R03 & Antworten anhand von MBAP, Transaktion, Unit, Funktion und vollständiger Länge prüfen; TCP-Fragmentierung berücksichtigen.\\
 R04 & Registerabhängig skalieren. Unbestätigte Skalen und Bedeutungen sichtbar kennzeichnen; Rohinteger verfügbar halten.\\
 R05 & Exceptions, Timeouts und ungültige Antworten als fehlende neue Daten behandeln, niemals als Ersatzmessung null.\\
-R06 & Unbekannte Phasen, Modi und Statuscodes erhalten. Nicht zu Standby, fehlerfrei oder Tür geschlossen umdeuten.\\
+R06 & Unbekannte Phasen, Modi und Meldungsnummern erhalten. Nicht zu Standby, fehlerfrei oder Tür geschlossen umdeuten.\\
 R07 & Empfangszeit, Verfügbarkeit und fachliche Gültigkeit unterscheiden; Lücken und asynchrone Werte nicht als exakte gemeinsame Messung behandeln.\\
-R08 & Historische Identitäten erhalten. REG68 nicht als Verbrauch zählen; REG78-Flanken nicht als bestätigte Aschezyklen ausgeben.\\\bottomrule
+R08 & REG68 nicht als Verbrauch zählen; REG78-Flanken sind Pumpenstarts, keine Aschezyklen. Kandidaten (Grad H/U) nicht als bestätigte Aktoren ausgeben.\\\bottomrule
 \end{longtable}
 Das mitgelieferte Prüfskript kontrolliert Registerabdeckung und synthetische Telegramm-/Decodervektoren offline. Es führt keine Geräteverbindung aus und zertifiziert weder ein Gerät noch eine vollständige Clientimplementierung.
 
 \section{Offene Größen und weitere Verifikation}
-In der getesteten Map fehlen belastbare Zuordnungen für Heizkreis-Sollwerte, Warmwasser-Modus und -Temperatur, Puffertemperaturen, Bunkertemperatur, interne Betriebsstunden, den Zündungszähler und einen direkten Brennraumtürkontakt. Auch bestimmte Konfigurationsflags sind nicht zugeordnet. „Nicht identifiziert“ bedeutet nicht, dass eine solche Information nachweislich nirgends codiert ist.
+In der getesteten Map fehlen belastbare Zuordnungen für Heizkreis-Sollwerte und -Temperaturen, Warmwasser-Modus und -Temperatur, Puffertemperaturen, den Rücklauf-Sollwert, interne Betriebsstunden, den Zündungszähler, Takt und Pause des Materialeinschubs, die Schutz- und Eingangskontakte sowie die Meldungen der Heizkreis- und Puffermodule. Diese Größen zeigt nur der Touch. Auch bestimmte Konfigurationsflags sind nicht zugeordnet. „Nicht identifiziert“ bedeutet nicht, dass eine solche Information nachweislich nirgends codiert ist.
 
-Für \reg{56}, \reg{58}/\reg{60}/\reg{62} und \reg{68} ist ein synchroner Nichtnull-Vergleich auf der Touch-Ist/Soll-Seite während natürlichen Regelbetriebs besonders aussagekräftig. Für \reg{72}/\reg{76}/\reg{78} werden tatsächliche Aktoranzeigen benötigt; Kontaktfarben, Zeitparameter oder Freigabeeinstellungen allein identifizieren keinen laufenden Ausgang. Für Phase 10 und Status 43 fehlt die zugehörige Touch-Anzeige. Ungeklärte Deutungen bleiben bis dahin Hypothesen.
+Für \reg{56} und \reg{68} sowie für Zwischenwerte von \reg{58}/\reg{60}/\reg{62} ist ein synchroner Nichtnull-Vergleich auf der Touch-Ist/Soll-Seite während natürlichen Regelbetriebs besonders aussagekräftig. Für \reg{72} und \reg{76} werden tatsächliche Aktoranzeigen benötigt. \reg{70} blieb an der Referenzanlage null; ein unabhängiges Projekt meldet dort für eine zweite Anlage die Brennstofflager-Temperatur in Zehntelgrad (Quelle P2). Dieser Befund ist hier nicht reproduziert. Für Phase 10 fehlt die zugehörige Touch-Anzeige. Ungeklärte Deutungen bleiben bis dahin Hypothesen.
 
 \section{Quellen und Versionspflege}
 \label{sec:sources}
 \par\noindent\begin{tabularx}{\linewidth}{@{}L{13mm}X@{}}
 \toprule\textbf{Ref.}&\textbf{Quelle und Verwendung}\\\midrule
-P1 & \href{https://github.com/mschabhuettl/gilles-hpk-ra-modbus/tree/03696e929aa14fee1007d7c630489978c27533fc}{Projektstand 03696e9}: REGISTER\_MAP, REGISTER\_FINDINGS, HA\_VALIDATION, Modbus-YAML und Decoder. Quelle der gerätespezifischen Beobachtungen.\\
+P1 & \href{https://github.com/mschabhuettl/gilles-hpk-ra-modbus/tree/f5676728f9730c07de580c73157833d38accbd08}{Projektstand f567672}: Registermap, Registerbefunde, Methodik und Decoder. Quelle der gerätespezifischen Beobachtungen.\\
+P2 & \href{https://github.com/viltie/gilles-modbus-ha}{viltie/gilles-modbus-ha}: unabhängige Beobachtungen an einer zweiten Anlage (\reg{70}, Meldung 61). Nicht Teil der Befundbasis.\\
 M1 & Modbus Organization: \href{https://www.modbus.org/file/secure/modbusprotocolspecification.pdf}{MODBUS Application Protocol Specification V1.1b3}, insbesondere FC03 und Exception Responses. Quelle der allgemeinen Modbus-PDU-Regeln.\\
 M2 & Modbus Organization: \href{https://www.modbus.org/file/secure/messagingimplementationguide.pdf}{MODBUS Messaging on TCP/IP Implementation Guide V1.0b}. Quelle für MBAP und TCP-Nachrichtenverarbeitung.\\
 G1 & \href{https://shop.baxi.se/documents/Gilles\%20Touch\%20-\%20manual\%20v5.25\%20(ENG).pdf}{Gilles Touch User Manual ab Version 5.25}, Abschnitt zu O\textsubscript{2} bei minimaler und maximaler Leistung. Erklärt Parameterbegriffe, bestätigt keine Modbus-Adresse.\\\bottomrule
@@ -224,5 +225,5 @@ G1 & \href{https://shop.baxi.se/documents/Gilles\%20Touch\%20-\%20manual\%20v5.2
 
 Aktuelle Änderungen werden im Projekt-Changelog dokumentiert. Korrekturen müssen Adresse, Datenformat, Beobachtung und verbleibende Unsicherheit getrennt benennen. Die DE- und EN-Ausgaben verwenden dieselbe Registerdatendatei. Rohdaten und private Anlagenkennungen gehören nicht in öffentliche Beispiele.
 
-Version 0.1.0 ist die erste Ausgabe dieser eigenständigen Spezifikation. Die Texte und LaTeX-Quellen werden unter der MIT-Lizenz des Projekts bereitgestellt; die verlinkten Hersteller- und Standarddokumente behalten ihre eigenen Nutzungsbedingungen.
+Version 0.1.0 war die erste Ausgabe dieser eigenständigen Spezifikation. Version 0.2.0 entfernt alle Bezüge auf eine bestimmte Clientsoftware, korrigiert die Skala von \reg{58}/\reg{60}/\reg{62}, bestätigt \reg{46} als Meldungsnummer und \reg{78} als Rücklaufpumpe und präzisiert die Kandidaten für \reg{68}, \reg{70}, \reg{72} und \reg{76}. Die Texte und LaTeX-Quellen werden unter der MIT-Lizenz des Projekts bereitgestellt; die verlinkten Hersteller- und Standarddokumente behalten ihre eigenen Nutzungsbedingungen.
 \end{document}

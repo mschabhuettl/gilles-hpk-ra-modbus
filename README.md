@@ -8,9 +8,9 @@ Community-Projekt zur Dokumentation der Modbus-TCP-Schnittstelle der **Gilles To
 
 ## Inoffizielle Schnittstellenspezifikation
 
-Die [Spezifikation 0.1.0](docs/spec/README.md) beschreibt das lesende Modbus-TCP-Profil, alle 40 bekannten logischen Werte, Zustandszuordnungen und offene Skalen. Sie bündelt den Befundstand 0.9.1; diese Ausgabe bestätigt keine neue Registerbedeutung und enthält keine neuen Messungen. Die Dokumentversion wird getrennt von der Projektversion geführt.
+Die [Spezifikation 0.2.0](docs/spec/README.md) beschreibt das lesende Modbus-TCP-Profil, alle 40 bekannten logischen Werte, Zustandszuordnungen und Meldungsnummern. Sie ist eine reine Schnittstellenspezifikation ohne Bezug auf eine bestimmte Clientsoftware und bündelt den Befundstand 0.12.0.
 
-[PDF Deutsch](docs/spec/gilles-modbus-spec-v0.1.0-de.pdf) · [PDF English](docs/spec/gilles-modbus-spec-v0.1.0-en.pdf) · [LaTeX-Quellen als ZIP](docs/spec/gilles-modbus-spec-v0.1.0-sources.zip). Beide Sprachfassungen verwenden dieselbe `registers.json`; synthetische Telegramme und Decodervektoren lassen sich offline prüfen. Eigenständige Community-Dokumentation, keine Herstellerfreigabe.
+[PDF Deutsch](docs/spec/gilles-modbus-spec-v0.2.0-de.pdf) · [PDF English](docs/spec/gilles-modbus-spec-v0.2.0-en.pdf) · [LaTeX-Quellen als ZIP](docs/spec/gilles-modbus-spec-v0.2.0-sources.zip). Beide Sprachfassungen verwenden dieselbe `registers.json`; synthetische Telegramme und Decodervektoren lassen sich offline prüfen. Eigenständige Community-Dokumentation, keine Herstellerfreigabe.
 
 ## Anonymisierte Register-Erkenntnisse
 
