@@ -4,6 +4,14 @@
 
 Alle nennenswerten Erkenntnisse während des Reverse Engineerings der Gilles-Touch-Modbus-Map.
 
+## [0.12.0] — 2026-12-10 — Touch-Abgleich: Meldungsnummer und Rücklaufpumpe bestätigt
+
+**Bestätigt am Touch (rein lesend, vom Betreiber bedient):** REG46 ist die Nummer der anstehenden Kesselmeldung – 0 keine, 35 „Brennraumtür ist offen“, 43 „Kesseltemperatur erreicht“, 61 „Puffertemperatur erreicht“; die Nummern stimmen mit der Meldungsliste überein. REG78 ist die Rücklaufpumpe; die Standbyimpulse entsprechen dem parametrierten Nachlauf der Restwärmenutzung. Beide auf ✓✓ angehoben. Die Parameterregister und die Standbywerte der Ist/Soll-Seite stimmen mit Modbus überein.
+
+**Aus der gesamten Recorder-Historie:** REG76 pulst nach rund einer Stunde aufsummierter Brennerlaufzeit und zusätzlich täglich zu fester Uhrzeit – neuer Kandidat Ascheaustragung, unbestätigt. REG72 ist ausnahmslos einmal je Start während der Zündung aktiv (✓). Code 10 ist selten und trat nur im Abschaltpfad mit Meldung 43 auf. Der konstante O₂-Wert im Standby ist ein Ruhewert der unbeheizten Lambdasonde.
+
+**Home Assistant:** Meldung 43 wird als normaler Zustand mit Klartext geführt und löst keine Störungsmeldung mehr aus; die REG78-Entitäten behalten ihre historischen Namen, Entity-IDs und `unique_id`, bedeuten aber die Rücklaufpumpe. Offen bleiben die Abgleiche im Regelbetrieb (REG56, REG68, Zwischenwerte der Gebläse) und die Aktoranzeige zu REG72 und REG76. Private Betriebsdaten und Bildschirmfotos bleiben unveröffentlicht.
+
 ## [0.11.0] — 2026-12-10 — Luftwerte in ganzen Prozent, neue Kandidaten und Meldungen
 
 **Korrektur:** REG58/60/62 (Primärluft, Sekundärluft, Saugzug Ist) liefern ganze Prozent. Die HA-Skalierung ×0,1 war um den Faktor 10 zu klein und ist auf ×1 umgestellt. Beleg: Die Rohwerte treffen im Regelbetrieb exakt die eingestellten Maxima, im Nachlüften exakt die Minima und stehen beim Türcode auf 100. Entity-IDs bleiben gleich; die Langzeitstatistik enthält an der Umstellung einen Sprung.

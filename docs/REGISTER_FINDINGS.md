@@ -87,6 +87,24 @@ Die Kandidaten für REG68, REG72 und REG78 bleiben bis zum Touch-Abgleich unbest
 
 **Anlass und Meldeweg.** Der in der Steuerung eingebaute E-Mail-Versand für Statusbericht und Störungen kann je nach Mailanbieter ausfallen, etwa wenn dieser den von der Steuerung verwendeten Übertragungsweg nicht mehr annimmt. Home Assistant bildet den Dienst deshalb nach: Tagesbericht, einstellbare Grenzwerte und Störungs-/Änderungsmeldungen, alle ausschließlich lesend. Details: [Home-Assistant-Anleitung](../home-assistant/README.md).
 
+## Touch-Abgleich im Standby und Auswertung der gesamten Historie (0.12.0)
+
+Ein vom Betreiber bedienter, rein lesender Rundgang durch die Touch-Seiten im Standby wurde mit gleichzeitigen Modbus-Werten verglichen; zusätzlich wurde die gesamte im Recorder verfügbare Historie der Zustands- und Binärregister ausgewertet. Es wurde nichts verstellt.
+
+**REG46 ist die Meldungsnummer.** Die Meldungsliste des Touch führt jede Meldung mit einer Nummer. Die Nummern 35 („Brennraumtür ist offen“), 43 („Kesseltemperatur erreicht“) und 61 („Puffertemperatur erreicht“) stimmen mit den beobachteten Registerwerten und deren Zeitpunkten überein; 0 bedeutet keine Meldung. Die Kopfzeile des Touch zeigt denselben Text. Meldungen der Heizkreis- und Puffermodule tragen vierstellige Nummern und erschienen bisher nicht in REG46. Code 43 ist damit kein Fehler, sondern ein regulärer Abschaltgrund.
+
+**REG78 ist die Rücklaufpumpe.** Die Aktoranzeige „Rücklaufpumpe“ war bei REG78=1 aktiv und nach dem Rückfall auf 0 inaktiv. Die kurzen Standbyimpulse entsprechen dem am Touch eingestellten Pumpennachlauf der Restwärmenutzung. Über die gesamte Historie entspricht die Einschaltdauer etwa der Regelbetriebszeit zuzüglich dieser Nachläufe.
+
+**Parameter erneut bestätigt.** Die Parameterseiten zeigten für alle verglichenen Sollwert- und Zeitregister dieselben Werte wie Modbus. Im Standby stimmten außerdem Kessel-, Abgas- und Rücklauftemperatur, Kessel-Soll null, der Abgas-Sollwert, Einschubmenge null, O₂-Soll null und stehende Gebläse mit der Ist/Soll-Seite überein. Für REG56 und REG68 ist das nur der Nullabgleich; der Vergleich mit Nichtnullwerten im Regelbetrieb bleibt offen.
+
+**O₂ im Standby ist kein Messwert.** Die Eingangsseite zeigt die Heizung der Lambdasonde im Standby als ausgeschaltet. Der im Standby konstante niedrige O₂-Wert ist daher ein Ruhewert der unbeheizten Sonde und keine Messung – das stützt die bestehende Beschränkung der O₂-Auswertung auf den Heizbetrieb.
+
+**REG76: Kandidat Ascheaustragung.** Die Historie zeigt zwei überlagerte Muster: Impulse nach jeweils rund einer Stunde aufsummierter Brennerlaufzeit, wobei der Zähler über Zyklusgrenzen weiterläuft, und einen täglichen Impuls zu fester Uhrzeit auch im Standby, der den Stundenzähler zurücksetzt. Der Anteil der bei langsamer Abfrage getroffenen Impulse passt zu einer Dauer nahe der parametrierten Ascheaustragungsdauer. Die parametrierte Pause ist deutlich kürzer als eine Stunde, passt aber, wenn sie in Einschublaufzeit statt in Brennerzeit zählt: Die Laufzeitzähler des Touch zeigen für die Fördereinrichtungen etwa ein Viertel der Brennerlaufzeit. Das ist eine Schlussfolgerung aus Zeitmustern, kein Abgleich; die wegen deaktivierter Option ausgeschlossene Wärmetauscherreinigung scheidet als Erklärung aus.
+
+**REG72 und Zustandscodes.** REG72 war in jedem aufgezeichneten Start genau einmal aktiv, vom Beginn der Zündung bis kurz nach der Flammenerkennung. Code 5 fehlt in einzelnen Starts mit sofortiger Flammenerkennung. Code 10 trat in der gesamten Historie nur einmal auf, in einem Abschaltpfad mit Meldung 43. REG44 blieb durchgehend im selben Modus, REG70 und REG74 blieben null.
+
+**Nicht in der Map gefunden.** Die Informationsseiten zeigen weitere Größen, für die kein Register der getesteten Map passt: Rücklauf-Sollwert, Bunkertemperatur, Takt und Pause des Materialeinschubs, Laufzeitzähler, Anzahl der Zündungen sowie die Schutz- und Eingangskontakte. Auch die Meldungen der Heizkreis- und Puffermodule sind nur am Touch sichtbar.
+
 ## Grenzen und nächste Vergleichsbeobachtungen
 
 HA-Verläufe enthalten Erkennungszeitpunkte asynchron abgefragter Sensoren. Unveränderte Werte werden in einer Zustandsänderungshistorie nicht als neue Messung dargestellt. Gehaltene Werte auf einem gemeinsamen Raster sind daher keine unabhängigen synchronen Messpaare. Gespeicherte High-Dauern beweisen weder die physische Laufzeit eines Motors noch eine genaue Periodizität; kurze Pulse können zwischen Abfragen fehlen.

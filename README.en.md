@@ -4,7 +4,7 @@
 
 A community effort to document the Modbus TCP interface of the **Gilles Touch** controller used in Gilles biomass boilers (HPK-RA series), and to integrate them into Home Assistant.
 
-> **Register status:** 25 of 40 registers historically verified (✓✓), 9 strongly suspected (✓), 4 with unresolved semantics (?), 2 still observed only at zero. REG56 is a strong O₂ target candidate; the previously verified ash interpretation of REG78 has been withdrawn. REG58/60/62 scaling has been corrected to whole percent since 0.11.0; REG68 (feed rate), REG72 (ignition) and REG78 (pump) have concrete but still unconfirmed candidates.
+> **Register status:** 27 of 40 registers verified (✓✓), 9 strongly suspected (✓), 2 with unresolved semantics (?), 2 still observed only at zero. Confirmed on the Touch since 0.12.0: REG46 is the number of the active boiler message, REG78 the return pump. REG56 is a strong O₂ target candidate. REG58/60/62 scaling has been corrected to whole percent since 0.11.0; REG68 (feed rate), REG72 (ignition) and REG76 (ash discharge) have concrete but still unconfirmed candidates.
 
 ## Unofficial interface specification
 
@@ -14,7 +14,7 @@ A community effort to document the Modbus TCP interface of the **Gilles Touch** 
 
 ## Anonymized register findings
 
-[Findings and open checks](docs/REGISTER_FINDINGS.en.md): O₂ target hypothesis for REG56, nonmonotonic REG68, active REG76 pulses and evidence contradicting the ash-motor interpretation of REG78. REG46=61 is a candidate for the “buffer temperature reached” message. The rolling 24-hour start count now uses directly recorded `0→1` transitions in Recorder. Startup diagnostics compare recovery with the lowest boiler reading observed since the start; trend hysteresis and an activation delay suppress brief fluctuations. A separate O₂ statistic includes only the heating phase. Broader passive analysis continues to support REG56 as an O₂-target candidate without upgrading its confidence level. Private operating histories and screenshots are not published.
+[Findings and open checks](docs/REGISTER_FINDINGS.en.md): O₂ target hypothesis for REG56, nonmonotonic REG68, active REG76 pulses and REG78 as the confirmed return pump. REG46 is the message number confirmed on the Touch (61 = “buffer temperature reached”). The rolling 24-hour start count now uses directly recorded `0→1` transitions in Recorder. Startup diagnostics compare recovery with the lowest boiler reading observed since the start; trend hysteresis and an activation delay suppress brief fluctuations. A separate O₂ statistic includes only the heating phase. Broader passive analysis continues to support REG56 as an O₂-target candidate without upgrading its confidence level. Private operating histories and screenshots are not published.
 
 The [follow-up of natural burner cycles](docs/HA_VALIDATION.en.md) confirms the running minimum baseline, recorded start counting and phase-filtered O₂ minimum, including expiry of older low samples. Low O₂ values were also recorded within the heating phase, so the number alone does not identify standby. Actual execution of the warning delay remains untested because no qualifying alarm case occurred.
 
@@ -51,7 +51,7 @@ With the HA integration you can monitor:
 - **Air/induced-draft values** (whole percent since 0.11.0)
 - **Notifications**: daily status report, adjustable limits and fault/change alerts as a replacement for the controller's e-mail service
 - **Indirect combustion chamber door indication** (REG46=35 historically observed with the door open; unknown codes do not establish a door position)
-- **REG78 signal and rising edges** (previously labelled ash discharge; pump is the current candidate)
+- **REG78 signal and rising edges** (historically labelled ash discharge; confirmed: return pump)
 - **Operating mode**: Handbetrieb, Puffer/Boiler, Automatik (others not yet observed)
 
 ## Quick start

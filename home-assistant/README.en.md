@@ -115,7 +115,7 @@ The SQL integration reads the default Recorder database; the portable definition
 
 During migration, preserve consumers and the identity of `sensor.gilles_brennstarts_24h`. Clearly distinguish the previous statistics helper and verify the SQL sensor before removing the old definition after a dependency check. Do not purge Recorder history. Do not reset daily, weekly, monthly or lifetime counters or retrospectively overwrite them from the SQL count.
 
-**REG78 remains a hypothesis:** Extended active intervals contradict its previous interpretation as the ash screw's immediate running state. Existing IDs containing `asche…` remain for compatibility. Their values and timestamps represent observed REG78 edges, not verified physical ash discharge operations. Further anonymized findings and pending Touch comparisons are documented in [REGISTER_FINDINGS](../docs/REGISTER_FINDINGS.en.md).
+**REG78 is the return pump (confirmed on the Touch in 0.12.0):** Existing IDs containing `asche…` are retained for compatibility. Their values, counters and timestamps represent switch-on edges of the return pump, not ash discharges. Message 43 ("Kesseltemperatur erreicht") is treated as a normal state since 0.12.0 and does not trigger a fault notification. Further anonymized findings and open Touch comparisons are in [REGISTER_FINDINGS](../docs/REGISTER_FINDINGS.en.md).
 
 The [SQL integration](https://www.home-assistant.io/integrations/sql/) runs the new start query. The previous approach's buffer and difference semantics are documented in [Statistics](https://www.home-assistant.io/integrations/statistics/); [History Stats](https://www.home-assistant.io/integrations/history_stats/) counts state intervals with different boundary semantics.
 

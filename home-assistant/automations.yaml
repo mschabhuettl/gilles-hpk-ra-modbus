@@ -363,7 +363,7 @@
       kennung: gilles_grenzwert_{{ trigger.id }}
       push: true
 - alias: Gilles Stoerungs- und Aenderungsmeldungen
-  description: Meldet (1) Meldecodes in REG46, die nicht 0, 35 oder 61 sind, (2) eine laenger als fuenf Minuten
+  description: Meldet (1) Meldecodes in REG46, die nicht 0, 35, 43 oder 61 sind, (2) eine laenger als fuenf Minuten
     offene Brennraumtuer (Code 35), (3) unbekannte Phasencodes, Moduswechsel und (4) geaenderte Einstellwerte. Uebergaenge
     aus oder nach unknown/unavailable werden nicht gemeldet. Die Bedeutung unbekannter Codes ist nicht belegt; gemeldet
     wird der Rohcode.
@@ -376,6 +376,7 @@
     not_to:
     - '0'
     - '35'
+    - '43'
     - '61'
     - unknown
     - unavailable

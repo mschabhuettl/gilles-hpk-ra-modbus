@@ -71,7 +71,7 @@ Die Brennraumtür selbst ist **nicht direkt** in der Modbus-Map exportiert, sond
 | 40 | `sAbgasTempMaxLimit`       | int32 | ×0.1 | °C | ✓ | Abgastemp-Sicherheitslimit (270°C) |
 | **42** | **`BrennPhase`**       | int32 | enum | —  | ✓✓ | **Brennzyklus-Phase** (siehe Enum unten) |
 | **44** | **`BoilerStatus`**     | int32 | enum | —  | ✓✓ | Kessel-Betriebsmodus (siehe Enum unten) |
-| 46 | `StatusCode` | int32 | enum? | — | ✓ | 0/35/43/61 beobachtet. Passives Muster: 0 während des gesamten Brennzyklus, 61 vom Zyklusende bis zum nächsten Start (passt zu „Puffertemperatur erreicht“), 35 bei offener Tür – auch im Standby erneut beobachtet. Vermutlich der Meldungscode der Touch-Statuszeile. 43 selten, Meldung unbekannt. Bitfeldstruktur nicht belegt. |
+| 46 | `MeldungsNr` | int32 | enum | — | ✓✓ | Nummer der aktuell anstehenden Kesselmeldung, identisch mit der Nummer in der Meldungsliste des Touch: 0 = keine Meldung, 35 = „Brennraumtür ist offen“, 43 = „Kesseltemperatur erreicht“, 61 = „Puffertemperatur erreicht“. Alle vier am Touch abgeglichen (0.12.0). Vierstellige Meldungen der Heizkreis- und Puffermodule erschienen bisher nicht in diesem Register. Kein Bitfeld. |
 | **48** | **`KesselTemp_Ist`**   | int32 | ×0.1 | °C | ✓✓ | Kesseltemperatur (live) |
 | **50** | **`AbgasTemp_Ist`** | int32 | ×0.1 | °C | ✓✓ | Abgastemperatur (live). |
 | **52** | **`RuecklaufTemp_Ist`**| int32 | ×0.1 | °C | ✓✓ | Rücklauftemperatur (live) |
@@ -84,10 +84,10 @@ Die Brennraumtür selbst ist **nicht direkt** in der Modbus-Map exportiert, sond
 | **66** | **`AbgasSoll_Live`** | int32 | ×0.1 | °C | ✓✓ | Aktiver Abgas-Sollwert. Startet im Regelbetrieb beim Abgas-Maximum (REG38), wird mit Annäherung an den Kessel-Sollwert zurückgenommen und fällt kurz vor dem Ausbrennen auf den Mindestwert (REG36). Kein einfacher linearer Zusammenhang mit der Kesseltemperatur. |
 | 68 | `?EinschubAktuell` | int32 | ×0.1? | %? | ? | Bewegt sich in Zehnerschritten zwischen 0 und exakt 1000 und sättigt dort – passend zu 0,0…100,0 %. Rampe nach dem Anbrennen, danach Modulation gemeinsam mit dem Abgas-Sollwert; vereinzelte Nullwerte bei sehr niedrigem O₂. Kandidat: Touch-Anzeige „aktuelle Einschubmenge“. Touch-Abgleich offen; kein Verbrauchszähler. |
 | 70 | `?`                        | int32 | ?    | ?  | ? | In allen Beobachtungen 0 |
-| 72 | `?ZuendungAktiv` | int32 | bool | — | ? | High ab Beginn von Code 3 bis zum Ende der Zündphase (Übergang nach Code 6 bzw. 7); stets kürzer als die parametrierte maximale Zünddauer. Kandidat: Zündung (Zündgebläse/-heizung) aktiv. Touch-Abgleich offen. |
+| 72 | `?ZuendungAktiv` | int32 | bool | — | ✓ | High ab Beginn von Code 3 bis kurz nach der Flammenerkennung (in Code 6), genau einmal je Start; stets kürzer als die parametrierte maximale Zünddauer. In der gesamten verfügbaren Historie ohne Ausnahme. Kandidat: Ausgang „Zündung“. Touch-Abgleich während eines Starts offen. |
 | 74 | `?`                        | int32 | ?    | ?  | ? | In allen Beobachtungen 0 |
-| 76 | `?BinaerFlag` | int32 | bool | — | ? | Seltene, sehr kurze Impulse – bei langsamem Abfrageintervall nur als Einzelstichprobe sichtbar und damit unterabgetastet. Auch bei REG42=0. Funktion offen; HA fragt seit 0.11.0 schneller ab. |
-| **78** | **`?PumpeAktiv`** | int32 | bool | — | ? | Schaltet kurz nach Beginn des Regelbetriebs ein (Rücklauftemperatur springt), bleibt während des Regelbetriebs an, fällt zu Beginn des Ausbrennens ab und kommt danach sowie im Standby in kürzeren Intervallen wieder. Kandidat: Kesselkreis-/Bypasspumpe (Rücklaufanhebung). Kein Aschemotor; historische HA-IDs bleiben erhalten. |
+| 76 | `?AscheAktiv` | int32 | bool | — | ? | Kurze Impulse in zwei Mustern: im Regelbetrieb jeweils nach rund einer Stunde aufsummierter Brennerlaufzeit (zyklusübergreifend) und zusätzlich einmal täglich zu einer festen Uhrzeit, auch im Standby. Die Trefferquote bei langsamer Abfrage passt zu einer Impulsdauer nahe der parametrierten Ascheaustragungsdauer (REG20). Kandidat: Ascheaustragung; das Stundenraster passt zur parametrierten Pause (REG22), wenn diese in Einschublaufzeit zählt. Touch-Abgleich offen. |
+| **78** | **`RuecklaufPumpe`** | int32 | bool | — | ✓✓ | Rücklaufpumpe läuft. Am Touch abgeglichen (0.12.0): Aktoranzeige „Rücklaufpumpe“ aktiv bei 1, inaktiv bei 0. Läuft im Regelbetrieb und danach in kürzeren Intervallen; die Standbyimpulse entsprechen dem am Touch parametrierten Pumpennachlauf der Restwärmenutzung. Kein Aschemotor; historische HA-IDs mit `asche…` bleiben aus Kompatibilitätsgründen erhalten. |
 
 ## Enum: `BrennPhase` (REG[42])
 
@@ -103,7 +103,7 @@ Historische Phasenzuordnung mit ergänzender passiver Beobachtung von Code 10. C
 | 7 | Heizen regeln (Regelbetrieb) | „Heizen regeln" | Luftwerte und Abgas-Soll modulieren; O₂ kann auch sehr niedrige Werte erreichen. |
 | 8 | Ausbrennen | „Ausbrennen" | Primär+Saugzug noch laufend, Abgas fällt; Kessel-Sollwert null. Dauer variabel. |
 | 9 | Nachlüften | (nach Brenner aus) | Primär und Saugzug auf ihren Minimalwerten. Dauer entspricht dem Parameter Nachlüftzeit. |
-| 10 | Unbekannter Zykluszustand | noch kein Touch-Abgleich | im Abschaltpfad zwischen Code 9 und Standby 0 beobachtet; kein Flammennachweis |
+| 10 | Unbekannter Zykluszustand | noch kein Touch-Abgleich | selten; im Abschaltpfad zwischen Code 9 und Standby 0 beobachtet, in einem Zyklus, der mit Meldung 43 „Kesseltemperatur erreicht“ statt über das Ausbrennen (Code 8) endete; kein Flammennachweis |
 
 Der Abschaltpfad `7 → 9 → 10 → 0` wurde in weiteren natürlichen Zyklen erneut aufgezeichnet. Zusätzlich erschien `7 → 9 → 8 → 9 → 0`; eine feste oder numerisch aufsteigende Phasenfolge darf deshalb nicht vorausgesetzt werden. Sehr kurze Schritte können zwischen Abfragen fehlen. Ein fehlender Code in einer Aufzeichnung belegt daher nicht sein physisches Ausbleiben. Die Codes 2 und 4 wurden bisher nicht beobachtet; ihre Existenz und Bedeutung sind offen.
 
@@ -171,8 +171,8 @@ Frühere gezielte Touch-Tests ergaben für diese Werte keine zuordenbare Modbus-
 | REG58/62 | Skala ×1 passiv belegt und korrigiert. Gegenprobe: Touch-Prozent bei einem Zwischenwert (weder Minimum noch Maximum) ablesen. |
 | REG68 | „aktuelle Einschubmenge“ auf der Ist/Soll-Seite im Regelbetrieb ablesen und mit Rohwert/10 vergleichen; Verhalten bei den Nullstichproben klären. Keine Verbrauchsberechnung daraus. |
 | REG72 | Zündsymbol bzw. Ausgang „Zündung“ während eines natürlichen Starts mit dem Flag vergleichen. |
-| REG76 | Mit schnellerer Abfrage Impulsdauer und Rhythmus bestimmen; danach passenden Ausgang am Touch suchen (Reinigung, Ascheaustragung, Rost). |
-| REG78 | Pumpensymbol der Kesselkreis-/Bypasspumpe am Touch mit dem Flag vergleichen, im Regelbetrieb und bei einem Standbyimpuls. |
-| REG42/44/46 | Touch-Brennerstatus zu REG42=5 und 10 sowie Meldung zu REG46=43 erfassen; Meldungsliste des Touch mit den Codes 35 und 61 vergleichen. Fehlende Modi bleiben offen. |
+| REG76 | Seite „Informationen“ (Status Ascheaustragung) bzw. Aktoranzeige „Aschenaustragung“ während eines Impulses ablesen; mit schneller Abfrage Impulsdauer messen. |
+| REG78 | Erledigt (0.12.0): Rücklaufpumpe am Touch bestätigt. |
+| REG42/44/46 | REG46: Codes 0/35/43/61 am Touch bestätigt. Offen: Touch-Brennerstatus zu REG42=5 und 10; fehlende Betriebsmodi. |
 
 REG70 und REG74 blieben in der abgefragten Historie null. Das belegt weder dauerhafte Inaktivität noch eine Reservierung für ungenutzte Erweiterungen.

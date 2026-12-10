@@ -87,6 +87,24 @@ The candidates for REG68, REG72 and REG78 remain unconfirmed until compared with
 
 **Motivation and notification path.** The controller's built-in e-mail delivery for status reports and faults can fail depending on the mail provider, for example when it no longer accepts the transport used by the controller. Home Assistant therefore reproduces the service: daily report, adjustable limits and fault/change notifications, all strictly read-only. Details: [Home Assistant guide](../home-assistant/README.en.md).
 
+## Touch comparison in standby and evaluation of the full history (0.12.0)
+
+A strictly read-only walk through the Touch pages in standby, operated by the owner, was compared with simultaneous Modbus values; in addition, the entire history of the state and binary registers available in the recorder was evaluated. Nothing was changed.
+
+**REG46 is the message number.** The Touch message list shows each message with a number. Numbers 35 ("Brennraumtür ist offen"), 43 ("Kesseltemperatur erreicht") and 61 ("Puffertemperatur erreicht") match the observed register values and their timing; 0 means no message. The Touch header shows the same text. Messages of the heating-circuit and buffer modules carry four-digit numbers and have not appeared in REG46 so far. Code 43 is therefore not a fault but a regular shutdown reason.
+
+**REG78 is the return pump.** The "Rücklaufpumpe" actuator indicator was active at REG78=1 and inactive after it dropped to 0. The short standby pulses match the pump overrun of the residual-heat function configured on the Touch. Across the full history its on-time roughly equals regulation time plus these overruns.
+
+**Parameters confirmed again.** The parameter pages showed the same values as Modbus for all compared setpoint and time registers. In standby, boiler, flue gas and return temperature, boiler target zero, the flue gas target, feed amount zero, O₂ target zero and stopped fans also matched the actual/target page. For REG56 and REG68 this is only the zero comparison; the comparison with nonzero values during regulation remains open.
+
+**O₂ in standby is not a measurement.** The input page shows the lambda probe heater switched off in standby. The constant low O₂ value in standby is therefore an idle value of the unheated probe, not a measurement – which supports the existing restriction of the O₂ evaluation to heating operation.
+
+**REG76: candidate ash discharge.** The history shows two superimposed patterns: pulses after roughly one hour of accumulated burner runtime, with the counter continuing across cycle boundaries, and a daily pulse at a fixed time of day, also in standby, which resets the hourly counter. The share of pulses caught under slow polling fits a duration close to the configured ash discharge duration. The configured pause is much shorter than an hour but fits if it counts feed runtime instead of burner time: the Touch runtime counters show roughly a quarter of the burner runtime for the feed devices. This is an inference from timing patterns, not a comparison; heat-exchanger cleaning is ruled out as an explanation because that option is disabled.
+
+**REG72 and state codes.** REG72 was active exactly once in every recorded start, from the beginning of ignition until shortly after flame detection. Code 5 is absent in individual starts with immediate flame detection. Code 10 occurred only once in the entire history, in a shutdown path with message 43. REG44 stayed in the same mode throughout; REG70 and REG74 remained zero.
+
+**Not found in the map.** The information pages show further quantities for which no register of the tested map fits: return target, bunker temperature, feed cycle and pause, runtime counters, ignition count and the protection and input contacts. The messages of the heating-circuit and buffer modules are likewise visible only on the Touch.
+
 ## Limitations and next comparisons
 
 HA histories contain detection times of asynchronously polled sensors. An unchanged value is not recorded as a new measurement in a state-change history. Values held on a common time grid are therefore not independent synchronized pairs. Recorded high-state durations establish neither physical motor runtime nor exact periodicity; short pulses can be missed between polls.

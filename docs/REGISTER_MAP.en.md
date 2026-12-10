@@ -71,7 +71,7 @@ The combustion chamber door itself is **not directly** exported via Modbus — i
 | 40 | `sAbgasTempMaxLimit`       | int32 | ×0.1 | °C | ✓ | Flue gas hard limit (270°C) |
 | **42** | **`BrennPhase`**       | int32 | enum | —  | ✓✓ | **Burner cycle phase** (see enum below) |
 | **44** | **`BoilerStatus`**     | int32 | enum | —  | ✓✓ | Boiler operating mode (see enum below) |
-| 46 | `StatusCode` | int32 | enum? | — | ✓ | 0/35/43/61 observed. Passive pattern: 0 throughout the burner cycle, 61 from the end of a cycle until the next start (consistent with "Puffertemperatur erreicht"), 35 with the door open – observed again in standby. Probably the message code of the Touch status line. 43 rare, message unknown. No evidence of a bitfield structure. |
+| 46 | `MeldungsNr` | int32 | enum | — | ✓✓ | Number of the currently active boiler message, identical to the number in the Touch message list: 0 = no message, 35 = "Brennraumtür ist offen" (door open), 43 = "Kesseltemperatur erreicht" (boiler temperature reached), 61 = "Puffertemperatur erreicht" (buffer temperature reached). All four compared on the Touch (0.12.0). Four-digit messages of the heating-circuit and buffer modules have not appeared in this register so far. Not a bitfield. |
 | **48** | **`KesselTemp_Ist`**   | int32 | ×0.1 | °C | ✓✓ | Boiler temperature (live) |
 | **50** | **`AbgasTemp_Ist`** | int32 | ×0.1 | °C | ✓✓ | Flue gas temperature (live). |
 | **52** | **`RuecklaufTemp_Ist`**| int32 | ×0.1 | °C | ✓✓ | Return temperature (live) |
@@ -84,10 +84,10 @@ The combustion chamber door itself is **not directly** exported via Modbus — i
 | **66** | **`AbgasSoll_Live`** | int32 | ×0.1 | °C | ✓✓ | Active flue gas target. Starts regulation at the flue gas maximum (REG38), is reduced as the boiler approaches its setpoint and drops to the minimum (REG36) shortly before burn-out. No simple linear relation to boiler temperature. |
 | 68 | `?EinschubAktuell` | int32 | ×0.1? | %? | ? | Moves in steps of ten between 0 and exactly 1000 and saturates there – consistent with 0.0…100.0 %. Ramps up after burn-in, then modulates together with the flue gas target; occasional zero samples at very low O₂. Candidate: Touch value "aktuelle Einschubmenge" (current feed rate). Touch comparison open; not a consumption counter. |
 | 70 | `?`                        | int32 | ?    | ?  | ? | Always 0 in all observations |
-| 72 | `?ZuendungAktiv` | int32 | bool | — | ? | High from the start of code 3 until the end of ignition (transition to code 6 or 7); always shorter than the configured maximum ignition time. Candidate: ignition (igniter/ignition blower) active. Touch comparison open. |
+| 72 | `?ZuendungAktiv` | int32 | bool | — | ✓ | High from the start of code 3 until shortly after flame detection (within code 6), exactly once per start; always shorter than the configured maximum ignition time. Without exception across the entire available history. Candidate: "Zündung" (ignition) output. Touch comparison during a start pending. |
 | 74 | `?`                        | int32 | ?    | ?  | ? | Always 0 in all observations |
-| 76 | `?BinaerFlag` | int32 | bool | — | ? | Rare, very short pulses – visible only as single samples at a slow polling interval and therefore undersampled. Also at REG42=0. Function open; HA polls faster since 0.11.0. |
-| **78** | **`?PumpeAktiv`** | int32 | bool | — | ? | Switches on shortly after regulation begins (return temperature jumps), stays on during regulation, drops at the start of burn-out and returns afterwards and in standby for shorter intervals. Candidate: boiler-circuit/bypass pump (return temperature lift). Not an ash motor; historical HA IDs are retained. |
+| 76 | `?AscheAktiv` | int32 | bool | — | ? | Short pulses in two patterns: during regulation after roughly one hour of accumulated burner runtime (across cycles), and additionally once a day at a fixed time of day, also in standby. The hit rate under slow polling fits a pulse length close to the configured ash discharge duration (REG20). Candidate: ash discharge; the hourly rhythm fits the configured pause (REG22) if it counts feed runtime. Touch comparison pending. |
+| **78** | **`RuecklaufPumpe`** | int32 | bool | — | ✓✓ | Return pump running. Compared on the Touch (0.12.0): actuator indicator "Rücklaufpumpe" active at 1, inactive at 0. Runs during regulation and afterwards in shorter intervals; the standby pulses match the pump overrun of the residual-heat function configured on the Touch. Not an ash motor; historical HA IDs containing `asche…` are retained for compatibility. |
 
 ## Enum: `BrennPhase` (REG[42])
 
@@ -103,7 +103,7 @@ Historical phase assignment supplemented by passive observation of code 10. Code
 | 7 | Heizen regeln (regulating heat) | "Heizen regeln" | Air values and flue target modulate; O₂ can also reach very low values. |
 | 8 | Ausbrennen (burn-out) | "Ausbrennen" | Primary + Saugzug still on, exhaust falling; boiler setpoint zero. Variable duration. |
 | 9 | Nachlüften (post-purge) | (after burner off) | Primary air and induced draft at their minimum values. Duration matches the post-purge time parameter. |
-| 10 | Unknown cycle state | no Touch comparison yet | observed between code 9 and standby 0 during shutdown; not evidence of a flame |
+| 10 | Unknown cycle state | no Touch comparison yet | rare; observed between code 9 and standby 0 during shutdown, in a cycle that ended with message 43 "Kesseltemperatur erreicht" instead of via burn-out (code 8); not evidence of a flame |
 
 The shutdown path `7 → 9 → 10 → 0` was recorded again in further natural cycles. The path `7 → 9 → 8 → 9 → 0` also appeared, so neither a fixed nor a numerically increasing phase sequence can be assumed. Very brief steps can fall between polls. A code's absence from a recording therefore does not establish its physical absence. Codes 2 and 4 have not been observed; their existence and meaning remain unresolved.
 
@@ -171,8 +171,8 @@ Earlier targeted Touch tests produced no attributable Modbus changes for these v
 | REG58/62 | Scale ×1 passively established and corrected. Cross-check: read the Touch percentage at an intermediate value (neither minimum nor maximum). |
 | REG68 | Read "aktuelle Einschubmenge" on the actual/target page during regulation and compare with raw/10; clarify the zero samples. No consumption calculation from it. |
 | REG72 | Compare the ignition symbol/output with the flag during a natural start. |
-| REG76 | Determine pulse length and rhythm with faster polling; then look for the matching output on the Touch (cleaning, ash discharge, grate). |
-| REG78 | Compare the boiler-circuit/bypass pump symbol on the Touch with the flag, during regulation and during a standby pulse. |
-| REG42/44/46 | Capture the Touch burner status for REG42=5 and 10 and the message for REG46=43; compare the Touch message list with codes 35 and 61. Missing modes remain open. |
+| REG76 | Read the "Informationen" page (ash discharge status) or the "Aschenaustragung" actuator indicator during a pulse; measure the pulse length with fast polling. |
+| REG78 | Done (0.12.0): return pump confirmed on the Touch. |
+| REG42/44/46 | REG46: codes 0/35/43/61 confirmed on the Touch. Open: Touch burner status for REG42=5 and 10; missing operating modes. |
 
 REG70 and REG74 remained zero in the retrieved history. They are not proven to be permanently inactive or reserved for unused modules.

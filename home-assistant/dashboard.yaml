@@ -342,9 +342,9 @@ views:
   - content: '## Register-Erkenntnisse und offene Fragen
 
 
-      **Phase 10 / Status 43:** Bedeutung offen. Aufgezeichnet sind die Abschaltpfade 7→9→10→0 und
-      7→9→8→9→0. Die Reihenfolge ist nicht fest; kurze Schritte können zwischen Abfragen fehlen. Status 43
-      bleibt auch im Standby bestehen; daraus folgt keine bestätigte Störungsmeldung.
+      **Phase 10 / Meldung 43:** REG46 ist die Meldungsnummer des Touch; 43 bedeutet „Kesseltemperatur erreicht“
+      und ist keine Störung. Phase 10 bleibt offen. Aufgezeichnet sind die Abschaltpfade 7→9→10→0 und
+      7→9→8→9→0; kurze Schritte können zwischen Abfragen fehlen.
 
 
       **REG56:** Weitere Heizverläufe stützen die O₂-Sollwert-Hypothese: REG56 / 10 folgt dem aus Abgastemperatur

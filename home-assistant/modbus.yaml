@@ -478,8 +478,7 @@ template:
     availability: '{{ is_number(states(''sensor.gilles_boiler_status_code'')) }}'
   - name: Gilles Anlagen-Zustand
     unique_id: gilles_anlagen_zustand
-    state: "{% set codes = {\n  0: 'Normal',\n  35: 'Brennraumtuer offen',\n  43: 'Code 43 (Bedeutung\
-      \ offen)',\n  61: 'Code 61 (Puffertemperatur erreicht?)'\n} %} {{ codes.get(states('sensor.gilles_status_bitmap')\
+    state: "{% set codes = {\n  0: 'Normal',\n  35: 'Brennraumtuer offen',\n  43: 'Kesseltemperatur erreicht',\n  61: 'Puffertemperatur erreicht'\n} %} {{ codes.get(states('sensor.gilles_status_bitmap')\
       \ | int(0),\n   'Code ' ~ states('sensor.gilles_status_bitmap')) }}\n"
     icon: mdi:alert-circle-outline
     availability: '{{ is_number(states(''sensor.gilles_status_bitmap'')) }}'

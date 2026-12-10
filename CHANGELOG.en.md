@@ -4,6 +4,14 @@
 
 All notable findings during the reverse engineering of the Gilles Touch Modbus map.
 
+## [0.12.0] — 2026-12-10 — Touch comparison: message number and return pump confirmed
+
+**Confirmed on the Touch (strictly read-only, operated by the owner):** REG46 is the number of the active boiler message – 0 none, 35 "Brennraumtür ist offen", 43 "Kesseltemperatur erreicht", 61 "Puffertemperatur erreicht"; the numbers match the message list. REG78 is the return pump; the standby pulses match the configured overrun of the residual-heat function. Both raised to ✓✓. The parameter registers and the standby values of the actual/target page match Modbus.
+
+**From the full recorder history:** REG76 pulses after roughly one hour of accumulated burner runtime and additionally once a day at a fixed time – new candidate ash discharge, unconfirmed. REG72 is active exactly once per start during ignition without exception (✓). Code 10 is rare and occurred only in the shutdown path with message 43. The constant O₂ value in standby is an idle value of the unheated lambda probe.
+
+**Home Assistant:** message 43 is treated as a normal state with plain text and no longer triggers a fault notification; the REG78 entities keep their historical names, entity IDs and `unique_id` but represent the return pump. Still open: the comparisons during regulation (REG56, REG68, intermediate fan values) and the actuator indicators for REG72 and REG76. Private operating data and screenshots remain unpublished.
+
 ## [0.11.0] — 2026-12-10 — Air values in whole percent, new candidates and notifications
 
 **Correction:** REG58/60/62 (primary air, secondary air, induced draft actual) carry whole percent. The HA scale ×0.1 was too small by a factor of 10 and is now ×1. Evidence: the raw values hit the configured maxima exactly during regulation, the minima exactly during post-purge and read 100 during the door code. Entity IDs are unchanged; long-term statistics contain a step at the changeover.
